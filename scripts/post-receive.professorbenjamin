@@ -3,8 +3,6 @@ set -euo pipefail
 
 APP_DIR="/var/www/html/professorbenjamin"
 DATA_DIR="/var/www/html/.professorbenjamin-data"
-FONT_DATA_DIR="$DATA_DIR/fonts"
-PRIVATE_FONT_FAMILIES=(ABC_Areal ABC_Areal_mono)
 DATABASE="$APP_DIR/prisma/dev.db"
 PERSISTENT_DATABASE="$DATA_DIR/dev.db"
 PIDFILE="$APP_DIR/app.pid"
@@ -22,25 +20,8 @@ if [ -f "$DATABASE" ] && [ ! -L "$DATABASE" ] && [ ! -e "$PERSISTENT_DATABASE" ]
   cp -p "$DATABASE" "$PERSISTENT_DATABASE"
 fi
 
-echo "[deploy] Preserving separately installed fonts..."
-for family in "${PRIVATE_FONT_FAMILIES[@]}"; do
-  if [ -d "$APP_DIR/public/fonts/$family" ] && [ ! -d "$FONT_DATA_DIR/$family" ]; then
-    mkdir -p "$FONT_DATA_DIR/$family"
-    cp -a "$APP_DIR/public/fonts/$family/." "$FONT_DATA_DIR/$family/"
-  fi
-done
-
 echo "[deploy] Checking out $branch to $APP_DIR..."
 GIT_DIR="/opt/git/professorbenjamin.git" GIT_WORK_TREE="$APP_DIR" git checkout -f "$branch"
-
-for family in "${PRIVATE_FONT_FAMILIES[@]}"; do
-  if [ -d "$FONT_DATA_DIR/$family" ]; then
-    mkdir -p "$APP_DIR/public/fonts/$family"
-    cp -a "$FONT_DATA_DIR/$family/." "$APP_DIR/public/fonts/$family/"
-  else
-    echo "[deploy] Optional font family '$family' is not installed; using CSS fallbacks."
-  fi
-done
 
 mkdir -p "$APP_DIR/prisma"
 if [ ! -e "$PERSISTENT_DATABASE" ]; then

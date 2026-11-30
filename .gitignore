@@ -81,10 +81,6 @@ GEMINI.md
 /.github/copilot-instructions.md
 /.github/instructions/
 
-# fonts installed separately for the live site
-/public/fonts/ABC_Areal/
-/public/fonts/ABC_Areal_mono/
-
 # Assets omitted from the public reading copy.
 /public/fonts/
 /public/img/
