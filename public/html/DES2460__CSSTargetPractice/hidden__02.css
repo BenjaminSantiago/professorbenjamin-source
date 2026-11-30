@@ -1,0 +1,62 @@
+
+h1
+{
+    background-color: #FF00FF;
+}
+
+p
+{
+    background-color: #00FFFF;
+    color           : #000000;
+}
+
+ul li:nth-child(odd)
+{
+    background-color: #FF0000;
+}
+
+ul li:nth-child(even)
+{
+    background-color: #FFFFFF;
+    color           : #000000;
+}
+
+section:nth-child(3) ul:nth-child(2) li:nth-child(odd),
+section:nth-child(3) ul:nth-child(3) li:nth-child(even)
+{
+    background-color: #FFFF00;
+    color           : #000000;
+}
+
+section:nth-child(3) ul:nth-child(2) li:nth-child(even),
+section:nth-child(3) ul:nth-child(3) li:nth-child(odd)
+{
+    background-color: #00FFFF;
+    color           : #000000;
+}
+
+h2
+{
+    background-color: #FF00FF;
+    color           : #FFFFFF;
+} 
+
+section
+{
+    background: #00FF00;
+}  
+
+section p
+{
+    background-color: #FFFF00;
+    color           : #000000;
+}
+td
+{
+    background-color: #0000FF;
+}
+
+table tr+tr td:nth-child(2)
+{
+    background-color:#FF00FF;
+}                                           

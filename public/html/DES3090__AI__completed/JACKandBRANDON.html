@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang = "en">
+
+<head>
+    <meta charset = "utf-8">
+    <title>PERIL</title>
+
+    <style>
+    /*-------------------------------------------------------*/
+    body
+    {
+        margin  : 0;
+        overflow: hidden;
+    }
+    /*-------------------------------------------------------*/
+    </style>
+</head>
+
+<body>
+    <canvas id = "the_canvas"></canvas>
+
+    <!-- CLASSES -->
+    <script type = "text/javascript" src = "js/JACKandBRANDON/CLASS__mode.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/CLASS__card.js"></script>
+
+    <!-- FUNCTIONS -->
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__draw.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__ears.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__cardSTUFF.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__audio.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__setup.js"></script>
+
+    <!-- MAIN CODE -->
+    <script>
+    /* 
+    TO DO
+    -------------------------------------------------
+    * fix cards w/o alpha channel 
+        * ace of spades
+    * add AI 
+    * fix order of gameplay
+        * add double down / p1/p2 
+             (I think this is in p2 playing)
+             assume going back and forth
+        * decide winner / push / or SUDDEN DEATH
+    * game board
+        * bg graphic is fucked? 
+        * white outlines for cards
+        * text on screen
+    * add new assets
+        * betting/score meter
+        * new text
+        * devil speech bubbles (at the right time)
+    * add sfx
+    * add controls for audio aat least mute (with m?)
+    * add devil hands (dealing)
+        * get hands to throw sequentially
+        * try to have an array of cards, 
+            and call them in sequence?
+        * add a curve/english to the path
+
+    * resize cursors properly (not weird multiplication)
+        * ideally get actual sizes onload();
+    
+    * add speech bubbles to reflect game state
+    * is there a way to get all the global definitions out of the global declarations?
+    */
+    //vars and initial declarationsd
+    //-------------------------------------------------------
+    const canvas               = document.getElementById("the_canvas");
+    const c                    = canvas.getContext("2d");
+
+    const GAME__w              = 1920;
+    const GAME__h              = 1080;
+    const DECK__origin__x      = GAME__w / 2;
+    const DECK__origin__y      = 760;
+    const DECK__spawn__x       = DECK__origin__x;
+    const DECK__spawn__y       = DECK__origin__y + 2;
+    const DECK__display__w     = 750 * 0.25;
+    const DECK__display__h     = 1050 * 0.25;
+    const DEAL__cardDURATION   = 34;
+    const DEAL__grabEND        = 0.28;
+    const DEAL__pinchEND       = 0.42;
+    const CURSOR__w            = 85;
+    const CURSOR__h            = 99;
+    const DEBUG__skipTITLE     = false;
+    const CREDIT__min          = 0;
+    const CREDIT__max          = 10000;
+    const CREDIT__step         = 100;
+    const BET__default         = 100;
+    const DEBUG__startSTACK    = 1000;
+    const TARGET__options      = [2500, 5000, 10000];
+
+    let   gameMODE             = MODE.title;
+    let   gameSTATE            = STATE.p1__betting;
+    let   card_w               = 400;
+    let   card_h               = 600;
+    let   deck                 = [];
+    let   deck_img             = [];
+
+    const card_back            = new Image();
+    const bg                   = new Image();
+    const bg__texture          = new Image();
+    const cursor               = new Image();
+    const hitandstand          = new Image();
+    const doubleDOWN__red      = new Image();
+    const doubleDOWN__white    = new Image();
+    const HAND__L__rest        = new Image();
+    const HAND__L__grab        = new Image();
+    const HAND__L__throw       = new Image();
+    const HAND__R__rest        = new Image();
+    const HAND__R__hold        = new Image();
+    const title_screen_bg      = new Image();
+    const speech__player1wins  = new Image();
+    const speech__player2wins  = new Image();
+    const speech__push         = new Image();
+    const speech__p1busts      = new Image();
+    const speech__p2busts      = new Image();
+    const speech__suddendeath  = new Image();
+    const betting__meter       = new Image();
+    const card_outline         = new Image();
+    const player_nums          = new Image();
+    const place_your_bets      = new Image();
+
+    const rot_divider          = 2;
+    const move_divider         = 4;
+    const cardLOC__p1__x       = [255 + 95, 455 + 95, 655 + 95, 455 + 95, 655 + 95];
+    const cardLOC__p1__y       = [122, 122, 122, 408, 418];
+    const cardLOC__p2__x       = [1015 + 95, 1215 + 95, 1415 + 95, 1215 + 95, 1015 + 95];
+    const cardLOC__p2__y       = [122, 122, 122, 412, 422];
+
+    const cursorLOC__p01__x    = 165;
+    const cursorLOC__p01__y    = 18;
+    const cursorLOC__p02__x    = 1198;
+    const cursorLOC__p02__y    = 18;
+    const cursorLOC__menu01__x = 168;
+    const cursorLOC__menu01__y = 399;
+    const cursorLOC__menu02__x = 168;
+    const cursorLOC__menu02__y = 466;
+    let   cursor__LOC__curr__x = cursorLOC__menu01__x;
+    let   cursor__LOC__curr__y = cursorLOC__menu01__y;
+    const cursorLOC__title     = [[[320,203], [320, 280]], [[320, 565],[320, 635], [320, 715]], [[320, 860]]]
+    let   title__cOPTION       = 0; //<-- the first dimension (from above array)
+    let   title__cITEM         = 0; //<--the inner dimension (from above array)
+    let   title__modeITEM      = 0;
+    let   title__goalITEM      = 0;
+    const cursorLOC__menu03__x = 168;
+    const cursorLOC__menu03__y = 579;
+    let   player_1__bet        = BET__default;
+    let   player_2__bet        = BET__default;
+    let   PLAYER__current      = 1;
+    let   player_1__stack      = CREDIT__min;
+    let   player_2__stack      = CREDIT__min;
+    let   p1__hand             = [];
+    let   p2__hand             = [];
+    let   p1__hand__value      = 0;
+    let   p2__hand__value      = 0;
+    const dd__int__max         = 5;
+    let   dd__int__curr        = 0;
+    let   dd__white            = true;
+    let   diag__x              = 0;
+    let   diag__y              = 0;
+    let   speech__currentKEY   = null;
+    let   speech__displayKEY   = null;
+    let   speech__queuedKEY    = null;
+    let   speech__timer        = 0;
+    let   speech__alpha        = 0;
+    let   speech__rise         = 0;
+    let   rules__showing       = false;
+    let   deal__sequenceINDEX  = 0;
+    let   deal__cardTIMER      = 0;
+    let   deal__singleCARD     = null;
+    let   deal__singleTIMER    = 0;
+    let   deal__nextSTATE      = null;
+    let   round__startingPLAYER = 1;
+    let   next__matchSTARTER    = 1;
+    let   round__turnINDEX      = 0;
+    let   player_1__turnCOUNT   = 0;
+    let   player_2__turnCOUNT   = 0;
+    let   player_1__doubled     = false;
+    let   player_2__doubled     = false;
+    let   sudden__active        = false;
+    let   sudden__turnINDEX     = 0;
+    let   player_1__suddenDONE  = false;
+    let   player_2__suddenDONE  = false;
+    let   round__cleanupACTIVE = false;
+    let   round__cleanupTIMER  = 0;
+    let   round__payoutAPPLIED = false;
+    let   game__vsCPU          = true;
+    let   game__targetCHIPS    = TARGET__options[0];
+    let   match__winner        = 0;
+    let   match__finalACTIVE   = false;
+    let   cpu__turnTIMER       = 0;
+    let ac; //<-- audio context
+    let ab = {}; //<-- audio buffer
+    //-------------------------------------------------------
+    
+    //paths for images
+    card_back.src         = "img/JACKandBRANDON/BackofDeck.webp";
+    bg.src                = "img/JACKandBRANDON/bg__table.png";
+    bg__texture.src       = "img/JACKandBRANDON/bg__texture.webp";
+    cursor.src            = "img/JACKandBRANDON/cursor.png";
+    hitandstand.src       = "img/JACKandBRANDON/hitandstand.png";
+    doubleDOWN__red.src   = "img/JACKandBRANDON/doubleDOWN/doubledownred.png";
+    doubleDOWN__white.src = "img/JACKandBRANDON/doubleDOWN/doubledownwhite.png";
+    HAND__L__rest.src     = 'img/JACKandBRANDON/devilHANDS/peril_resting_left_hand.png';
+    HAND__L__grab.src     = 'img/JACKandBRANDON/devilHANDS/peril_grabbing_card_left_hand.png';
+    HAND__L__throw.src    = 'img/JACKandBRANDON/devilHANDS/peril_throwing_left_hand.png';
+    HAND__R__rest.src     = 'img/JACKandBRANDON/devilHANDS/peril_resting_right_hand.png';
+    HAND__R__hold.src     = 'img/JACKandBRANDON/devilHANDS/peril_holding_cards_right_hand.png';
+    title_screen_bg.src   = 'img/JACKandBRANDON/titlescreen.webp';
+    speech__player1wins.src = 'img/JACKandBRANDON/speechBUBBLE/player1wins.png';
+    speech__player2wins.src = 'img/JACKandBRANDON/speechBUBBLE/player2wins.png';
+    speech__push.src        = 'img/JACKandBRANDON/speechBUBBLE/itsapush.png';
+    speech__p1busts.src     = 'img/JACKandBRANDON/speechBUBBLE/player1busts.png';
+    speech__p2busts.src     = 'img/JACKandBRANDON/speechBUBBLE/player2busts.png';
+    speech__suddendeath.src = 'img/JACKandBRANDON/speechBUBBLE/suddendeath.png';
+    betting__meter.src      = 'img/JACKandBRANDON/meter.png';
+    card_outline.src        = 'img/JACKandBRANDON/cardoutline.png';
+    player_nums.src         = 'img/JACKandBRANDON/playerNUMS.png';
+    place_your_bets.src     = 'img/JACKandBRANDON/place_your_bets.png';
+
+    function setup__DEBUGMATCH()
+    {
+        if(!DEBUG__skipTITLE){ return; }
+
+        gameMODE             = MODE.game;
+        gameSTATE            = STATE.p1__betting;
+        game__vsCPU          = true;
+        game__targetCHIPS    = TARGET__options[0];
+        round__startingPLAYER = next__matchSTARTER;
+        next__matchSTARTER    = next__matchSTARTER == 1 ? 2 : 1;
+        player_1__stack      = DEBUG__startSTACK;
+        player_2__stack      = DEBUG__startSTACK;
+        player_1__bet        = BET__default;
+        player_2__bet        = BET__default;
+        cursor__LOC__curr__x = cursorLOC__menu01__x;
+        cursor__LOC__curr__y = cursorLOC__menu01__y;
+        title__cOPTION       = 2;
+        title__cITEM         = 0;
+    }
+
+    //START
+    //-------------------------------------------------------
+    shuffle(deck);
+    setup__DEBUGMATCH();
+    setup();
+    initial_locations();    
+    EARS();
+    draw();
+
+    </script>
+</body>
+</html>

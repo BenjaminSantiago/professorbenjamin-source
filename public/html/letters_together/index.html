@@ -1,0 +1,928 @@
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+        <title>Letters Together</title>
+
+        <style>
+        * 
+        {
+            box-sizing: border-box;
+        }
+
+        @font-face 
+        {
+            font-family: "IBM-VGA";
+            src        : url('fonts/Web437_IBM_VGA_8x16.woff') format('woff');
+            font-weight: normal;
+        }
+
+        body
+        {
+            margin     : 0;
+            background : #000;
+            color      : #fff;
+            font-family: "IBM-VGA", monospace;
+            letter-spacing: 1.5px;
+        }
+
+        /* GRID */
+        #grid 
+        {
+            box-sizing           : border-box;
+            padding              : 16px;
+            display              : grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap                  : 16px;
+            height               : 100vh;
+        }
+
+        .cell 
+        {
+            display        : flex;
+            align-items    : center;
+            justify-content: center;
+            font-size      : 24px;
+            background     : #000;
+            border         : 2px solid #FF00FF;
+            cursor         : pointer;
+        }
+
+        /* STATES */
+        .cell.drawn { background: #FF00FF; color: #000; }
+        .cell.locked { background: #00FFFF; color: #000; }
+        .cell.occupied { background: #FFFF00; color: #000; }
+
+        /* CANVAS VIEW */
+        #editor, #typing 
+        {
+            display: none;
+            height: 100vh;
+        }
+
+        #editor 
+        {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas 
+        {
+            width     : 100%;
+            height    : 100%;
+            background: #000;
+            flex      : 1;
+        }
+
+        /* UI */
+        .topbar 
+        {
+            top      : 0;
+            left     : 0;
+            padding  : 10px;
+            font-size: 14px;
+        }
+
+        button 
+        {
+            margin-top: 10px;
+            padding   : 10px;
+            background: #FF00FF;
+            border    : none;
+            color     : #FFFFFF;
+            font-family: "IBM-VGA", monospace;
+        }
+
+        button:active
+        {
+            transform: translateX(4px) translateY(4px);
+        }
+        #nameOverlay 
+        {
+            position       : fixed;
+            top            : 0;
+            left           : 0;
+            width          : 100%;
+            height         : 100%;
+            background     : #000;
+            display        : flex;
+            align-items    : center;
+            justify-content: center;
+            z-index        : 9999;
+        }
+
+        #nameBox 
+        {
+            border    : 1px solid #00FFFF;
+            padding   : 20px;
+            text-align: center;
+            color     : #00FFFF;
+        }
+
+        #nameInput 
+        {
+            background : #000;
+            border     : 1px solid #FF00FF;
+            color      : #FF00FF;
+            font-family: inherit;
+            margin-top : 10px;
+            padding    : 5px;
+        }
+
+
+
+        input 
+        {
+            border-radius     : 0;
+            outline           : none;
+            appearance        : none;
+            -webkit-appearance: none;
+        }
+
+        input:focus 
+        {
+            outline   : none;
+            box-shadow: none;
+        }
+
+        #editorUI
+        {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+
+        /* TITLE STRIP */
+        #titleBar
+        {
+            width: 100%;
+            padding: 10px;
+            border-bottom: 2px solid #FF00FF;
+        }
+
+        /* MODE STRIP */
+        #modeBar
+        {
+            width: 100%;
+            padding: 10px;
+        }
+
+        /* MODE TEXT */
+        .mode
+        {
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        /* ACTIVE MODE HIGHLIGHT */
+        .mode.active
+        {
+            background: #FFFF00;
+            color: #000;
+        }
+
+        /* PIPE */
+        .pipe
+        {
+            color: #FF00FF;
+        }
+
+        #editorUI
+        {
+            position: absolute;
+            top     : 0;
+            left    : 0;
+            width   : 100%;
+        }
+
+        /* TITLE STRIP */
+        #titleBar
+        {
+            width        : 100%;
+            padding      : 10px;
+            border: none;
+            background: #FF00FF;
+        }
+
+        /* MODE STRIP */
+        #modeBar
+        {
+            width      : 100%;
+            background : #00FFFF;
+            color      : #000000;
+            display    : flex;
+            align-items: stretch;
+        }
+
+
+        /* MODE TEXT */
+        .mode
+        {
+            cursor     : pointer;
+            display    : flex;
+            align-items: center;
+            padding    : 10px 10px;
+        }
+
+        /* ACTIVE MODE HIGHLIGHT */
+        .mode.active
+        {
+            background: #FFFF00;
+            color     : #000;
+        }
+
+        /* PIPE */
+        .pipe
+        {
+            color: #FF00FF;
+        }
+
+        #globalUI
+        {
+            width: 100%;
+        }
+
+        #titleBar,
+        #buttonBar
+        {
+            width: 100%;
+            padding: 10px;
+        }
+
+        #buttonBar
+        {
+            position: absolute; 
+            top: 63px;
+            width: fit-content;
+        }
+
+        #modeBar
+        {
+            width      : 100%;
+            background : #00FFFF;
+            color      : #000000;
+            display    : flex;
+            align-items: stretch;
+            padding    : 0;
+        }
+ 
+        /* push content down */
+        #grid,
+        #typing
+        {
+            margin-top: 10px; /* adjust if needed */
+        }
+        </style>
+    </head>
+
+<!-- BOD -->
+<!-- ////////////////////////////////////////// -->
+    <body>
+        <!-- overlay on enter -->
+         <!-- ////////////////////////////////////// -->
+        <div id="nameOverlay">
+            <div id="nameBox">
+                <div>ENTER NAME</div>
+                <input id="nameInput" autofocus />
+                <button id="nameSubmit">OK</button>
+            </div>
+        </div>
+        <!-- ////////////////////////////////////// -->
+        <div id="globalUI">
+            <div id="titleBar">LETTERS TOGETHER</div>
+
+            <div id="modeBar">
+                <span id="editMode" class="mode active" onclick="setMode('edit')">EDIT LETTERS</span>
+                <span id="typeMode" class="mode" onclick="setMode('type')">TYPE LETTERS</span>
+            </div>
+
+            <div id="buttonBar">
+                <button onclick="resetLetter()">RESET</button>
+                <button id="lockBtn" onclick="lockLetter()">LOCK</button>
+                <button onclick="exitEditor()">EXIT</button>
+            </div>
+        </div>
+
+        <div id="grid"></div>
+
+        <div id="editor">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div id="typing">
+            <div class="topbar">
+                <button onclick="exitTyping()">EXIT</button>
+                <button onclick="exportPDF()">PRINT</button>
+            </div>
+            <canvas id="typeCanvas"></canvas>
+        </div>
+
+<script type="module">
+import * as Y from 'https://esm.sh/yjs'
+import { WebsocketProvider } from 'https://esm.sh/y-websocket'
+
+/* ------------------ YJS ------------------ */
+const doc = new Y.Doc()
+const provider = new WebsocketProvider(
+  'wss://professorbenjamin.biz/letters_together_ws',
+  'letters-room',
+  doc
+)
+
+const awareness = provider.awareness
+const letters = doc.getMap('letters')
+
+/* ------------------ USER ------------------ */
+let userName = null
+
+const overlay = document.getElementById("nameOverlay")
+const input   = document.getElementById("nameInput")
+const button  = document.getElementById("nameSubmit")
+
+button.onclick = submitName
+input.addEventListener("keydown", e => 
+{
+    if (e.key === "Enter") submitName()
+})
+
+function submitName() 
+{
+    userName = input.value || "anon"
+    overlay.style.display = "none"
+
+    awareness.setLocalState(
+    {
+        name   : userName,
+        editing: null
+    })
+}
+
+awareness.setLocalState(
+{
+    name: userName,
+    editing: null
+})
+
+/* ------------------ GRID ------------------ */
+const grid = document.getElementById("grid")
+const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+
+alphabet.forEach(letter => 
+{
+    const div = document.createElement("div")
+    div.className = "cell"
+    div.innerText = letter
+    div.onclick = () => openEditor(letter)
+    grid.appendChild(div)
+})
+
+function updateGrid() {
+  document.querySelectorAll(".cell").forEach((cell, i) => {
+    const letter = alphabet[i]
+    const data = letters.get(letter)
+
+    cell.classList.remove("drawn", "locked", "occupied")
+
+    if (data?.locked) cell.classList.add("locked")
+    else if (data?.points?.length) cell.classList.add("drawn")
+
+    awareness.getStates().forEach(state => {
+      if (state.editing === letter) {
+        cell.classList.add("occupied")
+      }
+    })
+  })
+}
+
+letters.observe(() => 
+{
+    updateGrid();
+
+    if(currentLetter)
+    {
+        updateCursor();
+    };
+});
+
+awareness.on('change', updateGrid)
+
+/* ------------------ EDITOR ------------------ */
+let currentLetter = null
+let points = []
+
+const typing = document.getElementById("typing")
+const canvas = document.getElementById("canvas")
+const ctx    = canvas.getContext("2d")
+
+function resizeCanvas() 
+{
+    const rect = canvas.getBoundingClientRect()
+
+    const size = Math.min(rect.width, rect.height)
+
+    canvas.width  = size
+    canvas.height = size
+}
+window.onresize = resizeCanvas
+resizeCanvas()
+
+function updateCursor()
+{
+    const data = letters.get(currentLetter)
+
+    if (data?.locked)
+    {
+        canvas.style.cursor = "not-allowed"
+    }
+    else
+    {
+        canvas.style.cursor = "crosshair"
+    }
+}
+
+function updateUIVisibility()
+{
+    const buttonBar = document.getElementById("buttonBar")
+    buttonBar.style.display = currentLetter ? "block" : "none"
+}
+
+function openEditor(letter) 
+{
+    currentLetter = letter
+    grid.style.display = "none"
+    editor.style.display = "block"
+
+    setMode("edit");
+
+    const data = letters.get(letter)
+
+    points = data?.points || []
+
+    // update button label
+    const lockBtn = document.getElementById("lockBtn")
+    if (data?.locked) 
+    {
+        lockBtn.innerText = "UNLOCK"
+    } 
+    else 
+    {
+        lockBtn.innerText = "LOCK"
+    }
+    
+    updateCursor();
+    updateUIVisibility();
+
+    awareness.setLocalStateField("editing", letter)
+}
+
+
+function save() {
+  letters.set(currentLetter, { points, locked: false })
+}
+
+let currentMode = "edit"
+
+window.setMode = function(mode)
+{
+    currentMode = mode
+    typingMode = (mode === "type")
+    const editEl = document.getElementById("editMode")
+    const typeEl = document.getElementById("typeMode")
+    const buttonBar = document.getElementById("buttonBar")
+
+    editEl.classList.remove("active")
+    typeEl.classList.remove("active")
+
+    if (mode === "edit")
+    {
+        editEl.classList.add("active")
+
+        if (currentLetter)
+        {
+            editor.style.display = "block"
+            grid.style.display   = "none"
+            typing.style.display = "none"
+            buttonBar.style.display = "block"
+        }
+        else
+        {
+            editor.style.display = "none"
+            grid.style.display   = "grid"
+            typing.style.display = "none"
+            buttonBar.style.display = "none"
+        }
+    }
+    else
+    {
+        typeEl.classList.add("active")
+
+        editor.style.display = "none"
+        grid.style.display   = "none"
+        typing.style.display = "block"
+
+        // optional: hide buttons in typing mode
+        buttonBar.style.display = "none"
+    }
+}
+
+/* ------------------ DRAWING ------------------ */
+canvas.addEventListener("click", e => 
+{
+    const data = letters.get(currentLetter)
+
+    if (data?.locked) return 
+
+    const rect = canvas.getBoundingClientRect()
+
+    const x = (e.clientX - rect.left) / rect.width
+    const y = (e.clientY - rect.top)  / rect.height
+
+    points.push({ x, y, r: points.length * -20 })
+    save()
+})
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+
+  ctx.strokeStyle = "#FF00FF"
+
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]
+
+    const px = p.x * canvas.width
+    const py = p.y * canvas.height
+
+    // circle feedback
+    ctx.beginPath()
+    ctx.arc(px, py, Math.min(canvas.width, canvas.height) * 0.01, 0, Math.PI * 2)
+    ctx.fillStyle = "#FFFF00"
+    ctx.fill()
+
+    // trail
+    if (i > 0) {
+      const prev = points[i-1]
+
+      for (let t = 0; t < 1; t += 0.05) {
+        const ix = prev.x + (p.x - prev.x) * t
+        const iy = prev.y + (p.y - prev.y) * t
+
+        ctx.save()
+        ctx.translate(ix * canvas.width, iy * canvas.height)
+        ctx.rotate((p.r + t*20) * Math.PI/180)
+
+        const w = canvas.width * 0.1;
+        const h = canvas.height * 0.05;
+
+        ctx.strokeRect(-50, -25, w, h)
+        ctx.restore()
+      }
+    }
+  }
+
+  requestAnimationFrame(draw)
+}
+draw()
+
+// make sure these elements exist
+const editor = document.getElementById("editor")
+const gridEl = document.getElementById("grid")
+
+// EXIT
+window.exitEditor = function () 
+{
+    currentLetter = null
+    points = []
+
+    setMode("edit");
+
+    awareness.setLocalStateField("editing", null)
+
+    editor.style.display = "none"
+    gridEl.style.display = "grid"
+    updateUIVisibility()
+}
+
+window.exitTyping = function ()
+{
+    setMode("edit")
+}
+
+// RESET
+window.resetLetter = function () 
+{
+    if (!currentLetter) return
+
+    points = []
+
+    letters.set(currentLetter, {
+        points: [],
+        locked: false
+    })
+}
+
+// LOCK
+window.lockLetter = function () 
+{
+    if (!currentLetter) return
+
+    const data = letters.get(currentLetter)
+    const isLocked = data?.locked
+
+    const newLocked = !isLocked
+
+    letters.set(currentLetter, 
+    {
+        points: points,
+        locked: newLocked
+    })
+
+    // update button text immediately
+    const lockBtn = document.getElementById("lockBtn")
+    lockBtn.innerText = newLocked ? "UNLOCK" : "LOCK"
+
+    updateCursor();
+}
+
+/* ------------------ TYPING ------------------ */
+let typingMode = false
+let text = ""
+let cursor = 0
+
+document.addEventListener("keydown", e => 
+{
+  if (!typingMode) return
+
+  if (!typingMode) return
+
+    // ENTER → newline
+    if (e.key === "Enter") {
+    e.preventDefault()
+    text = text.slice(0, cursor) + "\n" + text.slice(cursor)
+    cursor++
+    return
+    }
+
+    // SPACE → insert space, prevent page scroll
+    if (e.key === " ") {
+    e.preventDefault()
+    text = text.slice(0, cursor) + " " + text.slice(cursor)
+    cursor++
+    return
+    }
+
+    if (e.key.length === 1) 
+    {
+        const char = e.key.toUpperCase()
+        const data = letters.get(char)
+
+        if (data?.points?.length) 
+        {
+            text = text.slice(0, cursor) + char + text.slice(cursor)
+            cursor++
+        }
+    }
+
+  if (e.key === "Backspace") {
+    if (cursor > 0) {
+      text = text.slice(0, cursor - 1) + text.slice(cursor)
+      cursor--
+    }
+  }
+
+  if (e.key === "ArrowLeft") {
+    cursor = Math.max(0, cursor - 1)
+  }
+
+  if (e.key === "ArrowRight") {
+    cursor = Math.min(text.length, cursor + 1)
+  }
+});
+
+function renderTyping() {
+  const ctx = typeCanvas.getContext("2d")
+  typeCanvas.width = window.innerWidth
+  typeCanvas.height = window.innerHeight
+
+  ctx.fillStyle = "#000"
+  ctx.fillRect(0,0,typeCanvas.width,typeCanvas.height)
+
+  ctx.fillStyle = "#00FFFF"
+  ctx.font = "40px monospace"
+
+  let x = 50
+  let y = 100
+
+  const letterSize    = 120               
+  const letterSpacing = letterSize * 0.9
+
+  let baselineY = 200;
+
+  for (let i = 0; i < text.length; i++) 
+  {
+    const letter = text[i]
+    const lineHeight = letterSize * 1.2
+
+      // NEWLINE
+    if (letter === "\n") 
+    {
+        x = 50
+        baselineY += lineHeight
+        continue
+    }
+
+    // SPACE
+    if (letter === " ") {
+        x += letterSpacing
+        continue
+    }
+
+    const data = letters.get(letter)
+
+    if (data?.points?.length)
+    {
+        drawLetter(ctx, data.points, x, baselineY- letterSize, letterSize)
+    }
+
+    x += letterSpacing
+  }
+
+    // cursor
+    if (Math.floor(Date.now()/500)%2) 
+    {
+        ctx.fillRect(
+            x,
+            baselineY - letterSize,
+            letterSize * 0.1,
+            letterSize
+        )
+    }
+
+  requestAnimationFrame(renderTyping)
+}
+
+function drawLetter(ctx, points, offsetX, offsetY, size)
+{
+    ctx.strokeStyle = "#00FFFF"
+
+    for (let i = 0; i < points.length; i++)
+    {
+        const p = points[i]
+
+        const px = offsetX + p.x * size
+        const py = offsetY + p.y * size
+
+        // dot
+        ctx.beginPath()
+        ctx.arc(px, py, 2, 0, Math.PI * 2)
+        ctx.fillStyle = "#FFFF00"
+        ctx.fill()
+
+        // trail
+        if (i > 0)
+        {
+            const prev = points[i-1]
+
+            for (let t = 0; t < 1; t += 0.1)
+            {
+                const ix = prev.x + (p.x - prev.x) * t
+                const iy = prev.y + (p.y - prev.y) * t
+
+                ctx.save()
+                ctx.translate(
+                    offsetX + ix * size,
+                    offsetY + iy * size
+                )
+                ctx.rotate((p.r + t*20) * Math.PI / 180)
+
+                const w = size * 0.25
+                const h = size * 0.12
+
+                ctx.strokeRect(-w/2, -h/2, w, h)
+                ctx.arc(px, py, size * 0.03, 0, Math.PI * 2)
+                ctx.restore()
+            }
+        }
+    }
+}
+
+function drawLetterPDF(pdf, points, offsetX, offsetY, size) {
+  for (let i = 0; i < points.length; i++) {
+    const p = points[i]
+
+    const px = offsetX + p.x * size
+    const py = offsetY + p.y * size
+
+    // dot (circle)
+    pdf.circle(px, py, size * 0.02, 'F')
+
+    if (i > 0) {
+      const prev = points[i - 1]
+
+      for (let t = 0; t < 1; t += 0.1) {
+        const ix = prev.x + (p.x - prev.x) * t
+        const iy = prev.y + (p.y - prev.y) * t
+
+        const x = offsetX + ix * size
+        const y = offsetY + iy * size
+
+        const w = size * 0.25
+        const h = size * 0.12
+
+        const angle = (p.r + t * 20) * Math.PI / 180
+
+        // rotate rectangle manually
+        const cos = Math.cos(angle)
+        const sin = Math.sin(angle)
+
+        const hw = w / 2
+        const hh = h / 2
+
+        const corners = [
+          [-hw, -hh],
+          [ hw, -hh],
+          [ hw,  hh],
+          [-hw,  hh]
+        ].map(([cx, cy]) => {
+          return [
+            x + cx * cos - cy * sin,
+            y + cx * sin + cy * cos
+          ]
+        })
+
+        pdf.lines(
+          [
+            [corners[1][0] - corners[0][0], corners[1][1] - corners[0][1]],
+            [corners[2][0] - corners[1][0], corners[2][1] - corners[1][1]],
+            [corners[3][0] - corners[2][0], corners[3][1] - corners[2][1]],
+            [corners[0][0] - corners[3][0], corners[0][1] - corners[3][1]]
+          ],
+          corners[0][0],
+          corners[0][1]
+        )
+      }
+    }
+  }
+}
+renderTyping()
+
+/* ------------------ PDF ------------------ */
+window.exportPDF = function () {
+  const { jsPDF } = window.jspdf
+
+  const pdf = new jsPDF({
+    orientation: "landscape",
+    unit: "in",
+    format: [17, 11]
+  })
+
+  pdf.setFillColor(0, 0, 0)
+  pdf.setDrawColor(0, 0, 0)
+  pdf.setLineWidth(0.01)  // in inches
+
+  const letterSize = 1.5   // inches now
+  const spacing = letterSize * 0.9
+  const lineHeight = letterSize * 1.2
+
+  let x = 1
+  let baselineY = 2
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i]
+
+    if (char === "\n") {
+      x = 1
+      baselineY += lineHeight
+      continue
+    }
+
+    if (char === " ") {
+      x += spacing
+      continue
+    }
+
+    const data = letters.get(char)
+
+    if (data?.points?.length) {
+      drawLetterPDF(pdf, data.points, x, baselineY - letterSize, letterSize)
+    }
+
+    x += spacing
+  }
+
+  pdf.save("letters.pdf")
+}
+
+/* ------------------ INIT ------------------ */
+setMode("edit");
+updateGrid()
+
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</body>
+</html>

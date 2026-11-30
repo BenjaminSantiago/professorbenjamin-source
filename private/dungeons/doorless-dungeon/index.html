@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Doorless Dungeon</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="src/companions.css">
+    <link rel="stylesheet" href="shared/style.css">
+    <script src="shared/mespeak/mespeak.js" defer></script>
+    <script src="shared/runtime.js" defer></script>
+    <script src="shared/interface.js" defer></script>
+    <script src="src/scene.js" defer></script>
+    <script src="src/world.js" defer></script>
+    <script src="src/renderer.js" defer></script>
+    <script src="shared/audio.js" defer></script>
+    <script src="src/companions.js" defer></script>
+    <script src="src/app.js" defer></script>
+</head>
+<body>
+    <main id="game" aria-label="Doorless Dungeon">
+        <canvas id="view" width="760" height="480" tabindex="0" aria-label="First-person dungeon hallway" aria-describedby="gameInstructions gameFocusStatus"></canvas>
+        <p id="gameInstructions" class="visually-hidden">Use W or Up to walk forward, S or Down to walk backward, and A D or Left Right to turn. Choose bombs with 1 or wood with 2. Click an inventory label to select it; click the selected label to use it. Enter reveals the rest of a message; Space speeds up speech. Continue appears when speech finishes. Item messages do not pause play. In the hall, Space or Enter opens or closes the door you face or uses the selected item. M or the Map button opens the map; M, the Map button, or Escape closes it. Press P or click the party area to show your party; P or Escape returns to play. Bombs hiss for four seconds before exploding. With Brator the Carpenter, one wood builds a door in two seconds. Open it to cross. The Vampire Mason can break doors, teleport, and build brick walls to block your path. Bombs break his walls and knock him back up to three spaces, stunning him for two seconds. Escape closes a message or leaves the dungeon.</p>
+        <p id="gameFocusStatus" class="visually-hidden" aria-live="polite"></p>
+        <p id="controlsHint" class="controls-hint" hidden>WASD / ARROWS TO MOVE</p>
+        <p id="arrivalMessage" class="arrival-message" hidden>ESCAPE THE DOORLESS DUNGEON!</p>
+        <aside id="hudStack" class="dungeon-hud-stack" aria-label="Party status">
+        <p id="hpMeter" class="hp-meter" data-dungeon-health aria-live="polite"></p>
+        <button id="partyMeter" class="party-meter" type="button" aria-haspopup="dialog" aria-controls="partyDialog" aria-expanded="false" aria-keyshortcuts="p" aria-live="polite"></button>
+        </aside>
+        <section id="statusQueue" aria-label="Status updates" hidden></section>
+        <button id="exitButton" class="exit-button" type="button" hidden>EXIT</button>
+        <button id="restartButton" class="restart-button" type="button">RESTART</button>
+        <button id="createExitButton" class="create-exit-button" type="button" hidden>CREATE EXIT</button>
+        <button id="interactButton" class="interact-button" type="button" hidden></button>
+        <nav id="inventorySlots" class="inventory-slots" aria-label="Inventory" hidden>
+            <button id="bombSlot" type="button" aria-pressed="true">1. BOMB X 0</button>
+            <button id="suppliesSlot" type="button" aria-pressed="false" disabled>2. WOOD X 0</button>
+        </nav>
+        <p id="passingCall" class="passing-call" role="status" hidden></p>
+        <p id="buildStatus" class="passing-call" role="status" hidden></p>
+        <p id="dungeonProgressStatus" class="dungeon-progress-status">DOORLESS DUNGEON · 0/1 DOORS OPENED · THE FIRST CHAMBER</p>
+        <p id="dungeonLockNotice" class="lock-notice" role="status" hidden>THIS CHAMBER IS LOCKED</p>
+        <nav id="movementControls" class="movement-controls" aria-label="Dungeon movement">
+            <button type="button" data-action="left" aria-label="Turn left">&#8630;</button>
+            <button type="button" data-action="forward" aria-label="Walk forward">&#8593;</button>
+            <button type="button" data-action="backward" aria-label="Walk backward">&#8595;</button>
+            <button type="button" data-action="right" aria-label="Turn right">&#8631;</button>
+        </nav>
+        <div id="deathFade" class="death-fade" aria-hidden="true"></div>
+        <dialog id="partyDialog" class="party-dialog" aria-labelledby="partyTitle">
+            <h1 id="partyTitle">YOUR PARTY</h1>
+            <div id="partyMembers" class="party-members"></div>
+            <p id="partyEmpty" hidden>No companions are with you yet.</p>
+            <button id="partyClose" type="button" autofocus>CLOSE · P / ESC</button>
+        </dialog>
+        <dialog id="dialogue" data-dungeon-dialogue data-dialogue-frame="split" aria-labelledby="dialogueTitle" aria-describedby="dialogueText">
+            <h1 id="dialogueTitle"></h1>
+            <div class="dungeon-speech">
+            <p id="dialogueText"></p>
+            <div id="dialogueActions"><button id="dialogueContinue" type="button" autofocus>CONTINUE</button></div>
+            </div>
+        </dialog>
+    </main>
+</body>
+</html>

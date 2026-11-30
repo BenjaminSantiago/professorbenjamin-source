@@ -1,0 +1,155 @@
+:root {
+    --d-bg: #000000;
+    --d-fg: #ffffff;
+    --d-color-01: #00ffff;
+    --d-color-02: #ff00ff;
+    --d-color-03: #ffff00;
+    color-scheme: dark;
+    font-family: "Dungeon Dialogue";
+    letter-spacing: 0.04em;
+    color: var(--d-fg);
+    background: var(--d-bg);
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; min-height: 0; margin: 0; overflow: hidden; }
+body {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--d-color-01) 14%, var(--d-bg)) 0, var(--d-bg) 46%, var(--d-bg) 100%);
+}
+button {
+    border: 2px solid var(--d-color-02);
+    border-radius: 0;
+    padding: 8px 12px;
+    font: inherit;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+button:focus-visible { outline: 3px solid var(--d-color-03); outline-offset: 3px; }
+button:hover { color: var(--d-bg); background: var(--d-color-02); }
+button:disabled { cursor: default; }
+[hidden] { display: none !important; }
+#game {
+    box-sizing: content-box;
+    container-type: inline-size;
+    position: relative;
+    width: min(90vw, calc(90vh * 1.583333));
+    aspect-ratio: 760 / 480;
+    overflow: hidden;
+    border: 3px solid var(--d-color-02);
+    background: var(--d-bg);
+}
+#game::after {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    content: "";
+}
+#view { display: block; width: 100%; height: 100%; outline: 0; }
+.controls-hint {
+    position: absolute;
+    z-index: 5;
+    top: 12px;
+    left: 50%;
+    margin: 0;
+    padding: 8px 12px;
+    border: 3px solid var(--d-color-02);
+    background: var(--d-bg);
+    font-size: clamp(10px, 1.7vw, 16px);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+.controls-hint.faded { visibility: hidden; }
+.arrival-message { position: absolute; z-index: 6; top: 30%; left: 50%; width: max-content; max-width: 88%; margin: 0; padding: 12px 18px; background: var(--d-bg); font-size: clamp(17px, 3.2vw, 31px); letter-spacing: 0.16em; text-align: center; transform: translate(-50%, -50%); pointer-events: none; }
+.arrival-message.faded { visibility: hidden; }
+.exit-button { position: absolute; z-index: 5; top: 12px; right: 12px; font-size: clamp(10px, 1.5vw, 14px); }
+.restart-button { position: absolute; z-index: 5; top: 94px; right: 12px; font-size: clamp(10px, 1.5vw, 14px); }
+.create-exit-button { position: absolute; z-index: 5; top: 134px; right: 12px; font-size: clamp(10px, 1.5vw, 14px); }
+.inventory-slots { position: absolute; z-index: 5; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; gap: var(--dungeon-ui-gap); white-space: nowrap; }
+.inventory-slots button { padding: 5px 8px; border-width: 1px; font-size: clamp(9px, 1.3vw, 12px); }
+.inventory-slots button[aria-pressed="true"] { color: var(--d-bg); background: var(--d-color-03); border-color: var(--d-color-03); }
+.interact-button { position: absolute; z-index: 6; left: 50%; bottom: 58px; transform: translateX(-50%); white-space: nowrap; font-size: clamp(12px, 1.8vw, 17px); }
+.hp-meter, .party-meter { position: absolute; z-index: 5; margin: 0; padding: 6px 8px; color: var(--d-fg); background: var(--d-bg); font-size: clamp(10px, 1.6vw, 15px); pointer-events: none; }
+.hp-meter { top: 12px; left: 12px; border: 2px solid var(--d-color-02); }
+.party-meter { top: 54px; left: 12px; pointer-events: auto; text-align: left; }
+#dialogueActions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.passing-call { position: absolute; z-index: 7; top: 50%; left: 50%; width: max-content; max-width: 88%; margin: 0; padding: 7px 10px; color: var(--d-fg); background: var(--d-bg); border: 3px solid var(--d-color-02); font-size: clamp(12px, 1.8vw, 18px); text-align: center; transform: translate(-50%, -50%); pointer-events: none; }
+.passing-call[data-speaker="npc"] { top: auto; bottom: 12px; text-align: left; transform: translateX(-50%); }
+#game.ending-hallway > :not(#view, #deathFade, #dialogue) { visibility: hidden; }
+.movement-controls { display: none; position: absolute; z-index: 6; bottom: 12px; left: 50%; gap: 8px; transform: translateX(-50%); }
+.movement-controls button { min-width: 44px; min-height: 44px; font-size: 22px; }
+.lock-notice {
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: 88%;
+    margin: 0;
+    padding: 14px 18px;
+    border: 3px solid var(--d-color-03);
+    background: var(--d-color-03);
+    color: var(--d-bg);
+    font-size: clamp(16px, 3vw, 30px);
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+.learning-locked::after { background: var(--dungeon-dither); }
+#dialogue {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 48%;
+    margin: 0;
+    padding: clamp(16px, 3vw, 30px);
+    overflow: auto;
+    border: 3px solid var(--d-color-02);
+    color: var(--d-fg);
+    background: var(--d-bg);
+    text-align: center;
+    transform: none;
+}
+#dialogue::backdrop { background: transparent; }
+#game #dialogue[data-dialogue-terminal] .dialogue-text { min-height: 0; padding-right: 0; text-align: center; text-transform: uppercase; font-size: clamp(17px, 3.2vw, 31px); }
+#game #dialogue[data-dialogue-terminal] .dialogue-text::after { content: none; animation: none; }
+#game #dialogue[data-dialogue-terminal] .dialogue-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+#game #dialogue[data-dialogue-terminal] .dialogue-actions button + button { border-left: 0; }
+#dialogue h1 { margin: 0 0 16px; color: var(--d-color-03); font-size: clamp(14px, 2.4vw, 23px); font-weight: normal; text-transform: uppercase; }
+#dialogue p { margin: 0 0 22px; font-size: clamp(17px, 3vw, 28px); line-height: 1.4; }
+#dialogue button { font-size: clamp(12px, 2vw, 18px); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+@media (pointer: coarse) {
+    .movement-controls { display: flex; }
+    .inventory-slots { bottom: 74px; }
+    .interact-button { bottom: 116px; }
+    .controls-hint { display: none; }
+}
+@media (max-width: 500px) {
+    #game { min-height: min(340px, 90vh); }
+    #view { object-fit: cover; }
+    #dialogue { padding: 14px; }
+    #dialogue h1 { margin-bottom: 10px; }
+    #dialogue p { margin-bottom: 12px; font-size: 17px; }
+    .exit-button { top: 7px; right: 7px; padding: 5px 7px; }
+}
+#game #dungeonProgressStatus { white-space: nowrap; font-size: clamp(7px, 1.9cqw, 14px); }
+/* Keep the continuous progress line clear of the inventory and touch controls. */
+@container (max-width: 1250px) {
+    #game:has(#inventorySlots:not([hidden])) #dungeonProgressStatus { bottom: 48px; }
+    .interact-button { bottom: 112px; }
+    @media (pointer: coarse) {
+        #game #dungeonProgressStatus { bottom: 74px; }
+        #game:has(#inventorySlots:not([hidden])) #dungeonProgressStatus { bottom: 110px; }
+        .interact-button { bottom: 174px; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .controls-hint, .arrival-message { transition: none; }
+}

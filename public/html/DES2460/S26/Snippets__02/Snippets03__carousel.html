@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <!-- googy fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+        
+        <title>IMAGE CAROUSEL</title>
+        <style>
+        /* font import stuff from google fonts */
+        /* --------------------------------------------------- */
+        .tomorrow-thin {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 100;
+        font-style: normal;
+        }
+
+        .tomorrow-extralight {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 200;
+        font-style: normal;
+        }
+
+        .tomorrow-light {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 300;
+        font-style: normal;
+        }
+
+        .tomorrow-regular {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 400;
+        font-style: normal;
+        }
+
+        .tomorrow-medium {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 500;
+        font-style: normal;
+        }
+
+        .tomorrow-semibold {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 600;
+        font-style: normal;
+        }
+
+        .tomorrow-bold 
+        {
+            font-family   : "Tomorrow", sans-serif;
+            font-weight   : 700;
+            font-style    : normal;
+            letter-spacing: 2px;
+        }
+
+        .tomorrow-extrabold {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 800;
+        font-style: normal;
+        }
+
+        .tomorrow-black {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 900;
+        font-style: normal;
+        }
+
+        .tomorrow-thin-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 100;
+        font-style: italic;
+        }
+
+        .tomorrow-extralight-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 200;
+        font-style: italic;
+        }
+
+        .tomorrow-light-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 300;
+        font-style: italic;
+        }
+
+        .tomorrow-regular-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 400;
+        font-style: italic;
+        }
+
+        .tomorrow-medium-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 500;
+        font-style: italic;
+        }
+
+        .tomorrow-semibold-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 600;
+        font-style: italic;
+        }
+
+        .tomorrow-bold-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 700;
+        font-style: italic;
+        }
+
+        .tomorrow-extrabold-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 800;
+        font-style: italic;
+        }
+
+        .tomorrow-black-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 900;
+        font-style: italic;
+        }
+        /* --------------------------------------------------- */
+
+            .carousel_wrap
+            {
+                display    : flex;
+                align-items: center;
+                gap        : 10px;
+            }
+
+            .carousel
+            {
+                width   : 450px;
+                overflow: hidden;
+            }
+
+            .track
+            {
+                display   : flex;
+                gap       : 10px;
+                transition: transform .25s;
+            }
+
+            .track img
+            {
+                width      : 150px;
+                height     : 150px;
+                object-fit : cover;
+                flex-shrink: 0;
+            }
+
+            h1
+            {
+                text-transform: uppercase;
+            }
+
+            main
+            {
+                width: 700px;
+                margin: 0 auto;
+            }
+        </style>
+    </head>
+    
+    <body>
+        <main>
+            <h1 class = "tomorrow-bold"> Image Carousel</h1>
+            <p class = "tomorrow-regular"> this page shows a basic image carousel </p>
+
+                <div class = "carousel_wrap">
+                    <button id="left">◀</button>
+                    
+                    <div class="carousel">
+                        <div class="track">
+                        
+                            <img src="https://picsum.photos/150?1">
+                            <img src="https://picsum.photos/150?2">
+                            <img src="https://picsum.photos/150?3">
+                            <img src="https://picsum.photos/150?4">
+                            <img src="https://picsum.photos/150?5">
+                            <img src="https://picsum.photos/150?6">
+                            <img src="https://picsum.photos/150?7">
+                            <img src="https://picsum.photos/150?8">
+                            <img src="https://picsum.photos/150?9">
+                            <img src="https://picsum.photos/150?10">
+                        </div>
+                    </div>
+                    
+                    <button id="right">▶</button>
+                </div>  
+                </div>
+            </main>
+            <script>
+                const track = document.querySelector(".track")
+
+                // change these numbers as they fit your project
+                let   offset         = 0;
+                const step           = 5;
+                const images         = 10;    // we have 7 images above
+                const image_width    = 160;  // 150 + 10 gap
+                const carousel_width = 450;  //<-- we set this above (for css carousel element)
+
+                const max_offset = -((image_width * images) - carousel_width);
+
+                // change to "pixel" if you want 5px movement
+                let mode = "element" 
+
+                // when you click the left button
+                document.getElementById("left").onclick = () => 
+                {
+                    if(offset < 0)
+                    {
+
+                        if(mode === "pixel")
+                        {
+                            offset += step
+                        }
+
+                        if(mode === "element")
+                        {
+                            offset += image_width
+                        }
+                    }
+
+                    track.style.transform = `translateX(${offset}px)`
+                }
+
+                //when you click the right button
+                document.getElementById("right").onclick = () => 
+                {
+                    if(offset > max_offset)
+                    {
+                        if(mode === "pixel")
+                        {
+                            offset -= step
+                        }
+
+                        if(mode === "element")
+                        {
+                            offset -= image_width
+                        }
+                    }
+
+                    track.style.transform = `translateX(${offset}px)`
+                }
+        </script>
+    </body>
+</html>

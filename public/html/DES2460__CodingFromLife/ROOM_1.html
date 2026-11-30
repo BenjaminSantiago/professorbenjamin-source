@@ -1,0 +1,305 @@
+
+<!-- ROOM #1 --> 
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>STILL LIFE</title>
+        <!-- Google font --> 
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Rubik+Broken+Fax&display=swap" rel="stylesheet">
+        
+        <style>
+            /* STYLES */
+            /* ------------------------------------------------- */
+            .rubik-broken-fax-regular 
+            {
+              font-family: "Rubik Broken Fax", system-ui;
+              font-weight: 400;
+              font-style: normal;
+            }
+            
+            *
+            {
+                font-family: "Rubik Broken Fax", system-ui;
+                font-size: 2em;
+                background: #ababab;
+                color: #000000;
+            }
+    
+            h1
+            {
+                font-weight: normal;
+            }
+
+            
+            .stem1
+            {
+                background: #3b753c; 
+                transform: rotate(10deg);
+                width :20px;
+                height:400px; 
+                border-raidus: 50%;
+                position: absolute;
+                top: 335px;
+                left: 350px;
+            }
+
+            .stem2
+            {
+                background: #3b753c; 
+          
+                width :10px;
+                height:300px; 
+                border-raidus: 50%;
+                position: absolute; 
+                top: 360px; 
+                left: 310px; 
+
+            }
+
+            .stem3
+            {
+                background: #389c22; 
+                width:15px;
+                height:500px; 
+                border-radius: 50%;
+                position: absolute; 
+                top: 260px; 
+                left: 290px; 
+
+            }      
+
+            .Leaf1
+            {
+                  background: #3b753c;
+                  width: 70px;
+                  height: 100px;
+                  position: absolute; 
+                  top: 185px; 
+                  left: 210px; 
+                  transform: rotate(20deg);
+              }
+                .Leaf1:before {
+                  content: "";
+                  height: 70px;
+                  width: 100px;
+                  position: absolute;
+                  top: 100;
+                  left: 100;
+                  background: #3b753c;
+                  transform: rotate(135deg);
+               }
+  
+
+            .Flower1
+            {
+                background: #8f4ed4;
+                width: 100px;
+                height: 80px;
+                border-radius: 50%;
+                position: absolute; 
+                top: 350px; 
+                left: 250px; 
+
+            }
+
+             .Petal
+            {
+                width: 180px;
+                height: 14px;
+                background: #a86be8;
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal2
+            {
+                width: 180px;
+                height: 11px;
+                background: #a86be8;
+                transform: rotate(10deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal3
+            {
+                width: 160px;
+                height: 10px;
+                background: #a86be8;
+                transform: rotate(40deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal4
+            {
+                width: 150px;
+                height: 13px;
+                background: #a86be8;
+                transform: rotate(60deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal5
+            {
+                width: 180px;
+                height: 10px;
+                background: #a86be8;
+                transform: rotate(60deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal6
+            {
+                width: 110px;
+                height: 12px;
+                background: #a86be8;
+                transform: rotate(100deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 360px; 
+                left: 250px; 
+            }
+            
+            .Petal7
+            {
+                width: 180px;
+                height: 10px;
+                background: #a86be8;
+                transform: rotate(130deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal8
+            {
+                width: 180px;
+                height: 10px;
+                background: #a86be8;
+                transform: rotate(150deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal9
+            {
+                width: 190px;
+                height: 12px;
+                background: #a86be8;
+                transform: rotate(170deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Petal10
+            {
+                width: 190px;
+                height: 12px;
+                background: #a86be8;
+                transform: rotate(170deg);
+                border-radius: 100px / 50px;
+                position: absolute; 
+                top: 385px; 
+                left: 210px; 
+            }
+
+            .Flower2
+            {
+                background: #8f4ed4;
+                width: 100px;
+                height: 80px;
+                transform: rotate(20deg);
+                border-radius: 50%;
+                position: absolute; 
+                top: 260px; 
+                left: 350px; 
+
+            }
+
+            .Flower3
+            {
+                background: #8f4ed4;
+                width: 120px;
+                height: 90px;
+                transform: rotate(195deg);
+                border-radius: 50%;
+                position: absolute; 
+                top: 190px; 
+                left: 250px; 
+            }
+           
+            
+
+            .glass
+            {
+                background: #d7fcfc; 
+                width:200px;
+                height:320px; 
+                border-raidus:50%;
+                position: absolute; 
+                top: 470px; 
+                left: 240px; 
+                opacity: 70%
+
+            }    
+            
+
+            .notflower
+            {
+            width: 150px; 
+            aspect-ratio: 1;
+            background: #b449f2;
+            --g:/23.606% 23.606% radial-gradient(#000 calc(71% - 1px),#0000 71%)              no-repeat;
+           mask: 100% 50% var(--g),90.451% 79.389% var(--g),65.451% 97.553% var(--g),34.549% 97.553% var(--g),9.549% 79.389% var(--g),0% 50% var(--g),9.549% 20.611% var(--g),34.549% 2.447% var(--g),65.451% 2.447% var(--g),90.451% 20.611% var(--g),radial-gradient(100% 100%,#000 36.327%,#0000 calc(36.327% + 1px));
+            }
+
+            /* ------------------------------------------------- */
+        </style>
+    </head>
+    
+    <body>
+        <div class = "stem1"></div>
+        <div class = "stem2"></div>
+        <div class = "stem3"></div>
+         <div class = "Leaf1"></div>
+        <div class = "Flower1"></div>
+        <div class = "Flower2"></div>
+        <div class = "Flower3"></div>
+        <div class = "Petal"></div>
+        <div class = "Petal2"></div>
+        <div class = "Petal3"></div>
+        <div class = "Petal4"></div>
+        <div class = "Petal5"></div>
+        <div class = "Petal6"></div>
+        <div class = "Petal7"></div>
+        <div class = "Petal8"></div>
+        <div class = "Petal9"></div>
+        <div class = "Petal9"></div>
+        <div class = "glass"></div>
+        <div class = "notflower"></div>
+
+    </body>
+</html>
+

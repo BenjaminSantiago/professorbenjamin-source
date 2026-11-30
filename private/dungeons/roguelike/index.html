@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Dungeon Expeditions</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="shared/style.css">
+    <script src="shared/mespeak/mespeak.js" defer></script>
+    <script src="shared/runtime.js" defer></script>
+    <script src="shared/interface.js" defer></script>
+    <script src="shared/audio.js" defer></script>
+    <script src="src/world.js" defer></script>
+    <script src="src/art.js" defer></script>
+    <script src="src/renderer.js" defer></script>
+    <script src="src/app.js" defer></script>
+</head>
+<body>
+<main id="game" aria-label="Dungeon Expeditions">
+    <canvas id="view" width="760" height="480" tabindex="0" aria-label="First-person dungeon" aria-describedby="instructions"></canvas>
+    <p id="health" data-dungeon-health aria-live="polite"></p>
+    <header class="hud"><span id="mana">MANA —</span><span id="relics">RELICS 0/3</span><span id="score">SCORE 0</span></header>
+    <div class="utility"><button id="help" type="button">HELP</button><button id="mapButton" type="button" aria-pressed="false">MAP [M]</button><button id="leave" type="button">EXIT</button></div>
+    <canvas id="map" width="230" height="230" aria-label="Explored dungeon map" hidden></canvas>
+    <p id="runStatus" class="run-status" role="status">Waiting to begin.</p>
+    <p id="log" class="log" role="status" aria-live="polite">Recover three relics, then return to the stairs.</p>
+    <nav class="actions" aria-label="Combat and inventory">
+        <button data-action="attack" type="button">SWORD [1 / SPACE]</button><button data-action="spell" type="button">BOLT [2] · 2 MANA</button><button data-action="guard" type="button">GUARD [3]</button><button data-action="heal" id="heal" type="button">POTION [4]</button><button id="inspect" type="button">INSPECT [E]</button>
+    </nav>
+    <nav class="movement" aria-label="Movement"><button data-action="left" aria-label="Turn left" type="button">↶</button><button data-action="forward" aria-label="Walk forward" type="button">↑</button><button data-action="backward" aria-label="Walk backward" type="button">↓</button><button data-action="right" aria-label="Turn right" type="button">↷</button></nav>
+    <p id="instructions" class="visually-hidden">W or Up moves forward, S or Down moves backward, A D or Left Right turn. 1 or Space attacks an adjacent enemy. 2 casts a bolt. 3 guards and restores mana. 4 uses a potion. E inspects, M shows the map. Enemies act only after a move, attack, spell, guard, or potion.</p>
+    <dialog id="dialogue" data-dungeon-dialogue data-dialogue-frame="split" aria-labelledby="dialogueTitle" aria-describedby="dialogueText"><h1 id="dialogueTitle">Dungeon Expeditions</h1><div class="dungeon-speech"><p id="dialogueText">Recover three relics and return to the stairs. Each expedition has a new layout. Enemies move when you act; turning and inspecting are free.</p><p id="saveStatus" role="status"></p><div id="dialogueActions"><button id="start" type="button">START EXPEDITION</button><button id="resume" type="button" hidden>CONTINUE</button><button id="retrySave" type="button" hidden>RETRY SAVING RESULT</button></div></div></dialog>
+</main>
+</body>
+</html>

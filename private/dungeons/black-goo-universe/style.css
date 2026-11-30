@@ -1,0 +1,42 @@
+:root { --d-bg: #030508; --d-fg: #f5fff8; --d-color-01: #00d9ff; --d-color-02: #ff2bd6; --d-color-03: #fff238; color-scheme: dark; font-family: "Dungeon Dialogue"; color: var(--d-fg); background: var(--d-bg); }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { display: grid; place-items: center; }
+button, input { font: inherit; }
+button { color: var(--d-fg); background: var(--d-bg); border: 2px solid var(--d-color-02); border-radius: 0; padding: 8px 10px; cursor: pointer; touch-action: manipulation; }
+button:hover { background: var(--d-color-02); color: var(--d-bg); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--d-color-03); outline-offset: 3px; }
+[hidden] { display: none !important; }
+#game { position: relative; width: min(94vw, calc(92vh * 1.58333)); aspect-ratio: 760 / 480; overflow: hidden; border: 3px solid var(--d-color-02); }
+#view { display: block; width: 100%; height: 100%; outline: none; }
+#view:focus-visible { box-shadow: inset 0 0 0 2px var(--d-color-03); }
+.progress, .controls { position: absolute; margin: 0; padding: 7px; background: var(--d-bg); font-size: clamp(10px, 1.6vw, 14px); pointer-events: none; }
+.progress { left: 10px; top: 10px; }
+.controls { left: 10px; bottom: 10px; }
+.top-actions { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+.top-actions button { font-size: clamp(10px, 1.5vw, 13px); }
+#interactButton { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); max-width: 90%; white-space: nowrap; font-size: clamp(11px, 1.7vw, 16px); }
+#movement { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 5px; }
+#movement button { min-width: 38px; min-height: 38px; padding: 4px; font-size: 22px; }
+#lockNotice { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 16px; width: max-content; max-width: 88%; margin: 0; border: 2px solid var(--d-color-03); background: var(--d-bg); text-align: center; }
+#panel { width: min(680px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow-y: auto; margin: auto; padding: 24px; border: 3px solid var(--d-color-02); color: var(--d-fg); background: var(--d-bg); }
+#panel::backdrop { background: rgb(0 0 0 / 76%); }
+#panel h1 { margin: 0 0 14px; font-size: clamp(20px, 3vw, 28px); font-weight: normal; color: var(--d-color-03); }
+#panelText { margin: 0 0 18px; font-size: 18px; line-height: 1.45; }
+#panelActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+#terminalPanel, #notebook, #whitePanel { font-family: "Dungeon Dialogue"; font-size: 14px; }
+#terminalLog { max-height: 180px; min-height: 74px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--d-color-01); padding: 12px; color: var(--d-color-01); }
+.terminal-input { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+#spellInput { min-width: 0; flex: 1; padding: 10px; color: var(--d-fg); background: #000; border: 1px solid var(--d-color-01); border-radius: 0; font: 16px "Dungeon Dialogue"; }
+#spellHelp, #notebookHint { font-size: 12px; line-height: 1.5; opacity: 0.8; }
+#notebook { margin-top: 18px; border-top: 1px solid var(--d-color-01); padding-top: 12px; }
+#notebook h2 { font-size: 14px; margin: 0; }
+#spellList { margin: 12px 0; padding-left: 24px; }
+#spellList li { padding: 4px 0; overflow-wrap: anywhere; }
+.white-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.white-actions button { flex: 1 1 130px; font-family: "Dungeon Dialogue"; }
+.white-actions small { display: inline-block; margin-top: 6px; font-size: 11px; }
+#whiteStats, #whiteLog { line-height: 1.5; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 520px) { #panel { padding: 16px; } .controls { bottom: 54px; } #interactButton { bottom: 94px; } .terminal-input { flex-wrap: wrap; } .terminal-input button { margin-left: auto; } }

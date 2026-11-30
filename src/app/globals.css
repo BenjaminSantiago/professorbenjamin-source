@@ -1,0 +1,903 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../styles/admin.css";
+@import "../styles/application.css";
+@import "../styles/media.css";
+
+/*
+will make a better tailwind-friendly thing soon after this
+*/
+
+html.theme-dark
+{
+  --bg: #000000;
+  --fg: #FFFFFF;
+
+  --color__01: #00FFFF;
+  --color__02: #FF00FF;
+  --color__03: #FFFF00;
+  --color__04: #00FF00;
+}
+
+html.theme-light
+{
+  --bg: #FFFFFF;
+  --fg: #000000;
+
+  --color__01: #05149e;
+  --color__02: #c91400;
+  --color__03: #00c951;
+  --color__04: #fcba03;
+}
+
+html.theme-gray
+{
+  --bg: #292929;
+  --fg: #d9d9d9;
+
+  --color__01: #8a8ccf;
+  --color__02: #d18ece;
+  --color__03: #9bdeab;
+  --color__04: #bfad86;
+}
+
+::selection
+{
+  background-color: var(--color__02);
+  color           : var(--bg);
+}
+
+
+#toc li a { text-decoration: none; }
+
+.inline-block { display: inline-block; }
+
+.site-title {
+  max-width     : 100%;
+  white-space   : normal;
+  overflow-wrap : anywhere;
+  font-weight   : 100;
+  letter-spacing: 0.04em;
+}
+
+.color-cycle-title {
+  display: inline-block;
+}
+
+.color-cycle-letter {
+  display: inline-block;
+}
+
+.color-cycle-0 { color: var(--color__01); }
+.color-cycle-1 { color: var(--color__02); }
+.color-cycle-2 { color: var(--color__03); }
+
+.prefs-widget
+{
+  position        : fixed;
+  z-index         : 2147483647;
+  right           : 8px;
+  bottom          : 8px;
+  display         : grid;
+  width           : max-content;
+  max-width       : calc(100vw - 16px);
+  margin          : 0;
+  border          : 1px solid var(--color__02);
+  background-color: var(--bg);
+  color           : var(--color__01);
+  font-size       : 14px;
+  line-height     : 1;
+  isolation       : isolate;
+}
+
+.prefs-session
+{
+  display         : flex;
+  min-width       : 0;
+  margin          : 0;
+  padding         : 0;
+  border-bottom   : 1px solid var(--color__02);
+  color           : var(--fg);
+  line-height     : 1.2;
+  overflow-wrap   : anywhere;
+}
+
+.prefs-session-label
+{
+  flex: 1;
+  min-width: 0;
+  align-self: center;
+  margin: 0;
+  padding: 7px 10px;
+}
+
+.prefs-widget.is-collapsed
+{
+  display: flex;
+}
+
+.prefs-widget.is-collapsed .prefs-session
+{
+  display          : flex;
+  align-items      : center;
+  border-bottom    : 0;
+  border-inline-end: 1px solid var(--color__02);
+}
+
+.prefs-toggle
+{
+  flex-shrink: 0;
+}
+
+.prefs-panel
+{
+  display  : flex;
+  min-width: 0;
+  width    : 100%;
+  padding  : 0;
+}
+
+.prefs-panel button,
+.prefs-logout,
+.prefs-toggle
+{
+  margin          : 0;
+  border          : 0;
+  background-color: var(--bg);
+  color           : var(--color__01);
+  cursor          : pointer;
+  transform       : none;
+  translate       : none;
+}
+
+.prefs-panel button + button
+{
+  border-inline-start: 1px solid var(--color__02);
+}
+
+.prefs-choice
+{
+  display              : grid;
+  grid-template-columns: calc(3.5em + 24px) max-content;
+  padding               : 0;
+  text-align            : left;
+}
+
+.prefs-label,
+.prefs-value
+{
+  padding: 9px 10px;
+}
+
+.prefs-label
+{
+  border-inline-end: 1px solid var(--color__02);
+}
+
+.prefs-value
+{
+  display         : grid;
+  min-width       : 4em;
+  background-color: var(--color__01);
+  color           : var(--bg);
+  text-align      : center;
+}
+
+.prefs-value-current,
+.prefs-value-measure
+{
+  grid-area: 1 / 1;
+}
+
+.prefs-value-measure
+{
+  visibility: hidden;
+}
+
+.prefs-close,
+.prefs-logout,
+.prefs-toggle
+{
+  padding   : 9px 11px;
+  text-align: center;
+}
+
+.prefs-logout
+{
+  flex-shrink: 0;
+  border-inline-start: 1px solid var(--color__02);
+}
+
+.prefs-logout:hover,
+.prefs-logout:focus-visible,
+.prefs-logout:active,
+.prefs-close:hover,
+.prefs-close:focus-visible,
+.prefs-close:active,
+.prefs-toggle:hover,
+.prefs-toggle:focus-visible,
+.prefs-toggle:active
+{
+  background-color: var(--color__03);
+  color           : var(--bg);
+  transform       : none;
+  translate       : none;
+}
+
+.prefs-choice:hover .prefs-value,
+.prefs-choice:focus-visible .prefs-value,
+.prefs-choice:active .prefs-value
+{
+  background-color: var(--color__03);
+  color           : var(--bg);
+}
+
+.prefs-logout:focus-visible,
+.prefs-panel button:focus-visible,
+.prefs-toggle:focus-visible
+{
+  outline       : 2px solid var(--color__02);
+  outline-offset: -2px;
+}
+
+@media (max-width: 520px)
+{
+  .prefs-panel
+  {
+    display: grid;
+  }
+
+  .prefs-panel button + button
+  {
+    border-block-start : 1px solid var(--color__02);
+    border-inline-start: 0;
+  }
+
+  .prefs-choice
+  {
+    grid-template-columns: calc(3.5em + 24px) 1fr;
+    width                : 100%;
+  }
+}
+
+.scroll-progress-bar {
+  width           : 0%;
+  background-color: var(--color__02);
+}
+
+.toc-link-active { color: var(--color__01); }
+.toc-link-idle   { color: var(--color__02); }
+
+.class-type-heading {
+  color: var(--color__03);
+}
+
+.status-badge {
+  display         : inline-block;
+  margin-right    : 0.375rem;
+  padding         : 0.125rem 0.375rem 0.125rem 0.625rem;
+  font-size       : 13px;
+  letter-spacing  : 0.05em;
+  vertical-align  : middle;
+  background-color: var(--color__02);
+  color           : var(--bg);
+  clip-path       : polygon(
+    3px 0%,
+    calc(100% - 3px) 0%,
+    100% 3px,
+    100% calc(100% - 3px),
+    calc(100% - 3px) 100%,
+    3px 100%,
+    0% calc(100% - 3px),
+    0% 3px
+  );
+}
+
+.text__CYAN{color: var(--color__01);}
+.text__PINK{color: var(--color__02);}
+.text__YELLOW{color: var(--color__03);}
+
+h3
+{
+    margin-top    : 16px;
+    text-transform: uppercase;
+    font-size     : 24px;
+    color         : var(--color__01);
+    letter-spacing: 0.1em;
+    line-height   : 1.0em;
+    font-weight   : normal;
+}
+
+strong
+{
+  color         : inherit;
+  font-size     : inherit;
+  font-weight   : 600;
+  letter-spacing: inherit;
+  line-height   : inherit;
+  text-transform: none;
+}
+
+@font-face
+{
+    font-family: 'IBM-VGA';
+    src        : url('/fonts/Web437_IBM_VGA_8x16.woff') format('woff');
+    font-weight: 400;
+    font-style : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'REKTSTAKT';
+    src         : url('/fonts/communal/rekt-stakt-v06.ttf') format('truetype');
+    font-weight : 400;
+    font-style  : normal;
+    font-display: swap;
+}
+
+html.font-terminal { --code-font: 'IBM-VGA', monospace; }
+html.font-iosevka  { --code-font: 'Iosevka Extended', monospace; }
+html.font-garamond { --code-font: 'Vulf Mono', monospace; }
+html.font-sans     { --code-font: 'ABC Areal Mono', monospace; }
+
+@font-face
+{
+    font-family : 'Iosevka Term Extended';
+    src         : url('/fonts/Iosevka/IosevkaTerm-Extended.woff2') format('woff2');
+    font-weight : 400;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Iosevka Extended';
+    src         : url('/fonts/Iosevka/Iosevka-Extended.woff2') format('woff2');
+    font-weight : 400;
+    font-style  : normal;
+    font-display: swap;
+}
+
+/* Keep Garamond's regular drawings even when a component requests bold. */
+@font-face
+{
+  font-family: 'EB-Garamond';
+  src        : url('/fonts/EB_Garamond/static/EBGaramond-Regular.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style : normal;
+  font-display: swap;
+}
+
+@font-face
+{
+  font-family: 'EB-Garamond';
+  src        : url('/fonts/EB_Garamond/static/EBGaramond-Italic.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style : italic;
+  font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal';
+    src         : url('/fonts/ABC_Areal/ABCAreal-Regular.woff2') format('woff2');
+    font-weight : 400;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal';
+    src         : url('/fonts/ABC_Areal/ABCArealVariable.woff2') format('woff2');
+    font-weight : 500 700;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal';
+    src         : url('/fonts/ABC_Areal/ABCAreal-RegularItalic.woff2') format('woff2');
+    font-weight : 400;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal';
+    src         : url('/fonts/ABC_Areal/ABCAreal-MediumItalic.woff2') format('woff2');
+    font-weight : 500;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal';
+    src         : url('/fonts/ABC_Areal/ABCAreal-BoldItalic.woff2') format('woff2');
+    font-weight : 700;
+    font-style  : italic;
+    font-display: swap;
+}
+
+
+@font-face
+{
+    font-family : 'ABC Areal Mono';
+    src         : url('/fonts/ABC_Areal_mono/ABCArealMono-Regular.woff2') format('woff2');
+    font-weight : 400;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal Mono';
+    src         : url('/fonts/ABC_Areal_mono/ABCArealMonoVariable.woff2') format('woff2');
+    font-weight : 500 700;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal Mono';
+    src         : url('/fonts/ABC_Areal_mono/ABCArealMono-RegularItalic.woff2') format('woff2');
+    font-weight : 400;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal Mono';
+    src         : url('/fonts/ABC_Areal_mono/ABCArealMono-MediumItalic.woff2') format('woff2');
+    font-weight : 500;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'ABC Areal Mono';
+    src         : url('/fonts/ABC_Areal_mono/ABCArealMono-BoldItalic.woff2') format('woff2');
+    font-weight : 700;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Vulf Mono';
+    src         : url('/fonts/VulfMono/VulfMono-Light.woff2') format('woff2');
+    font-weight : 300;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Vulf Mono';
+    src         : url('/fonts/VulfMono/VulfMono-Bold.woff2') format('woff2');
+    font-weight : 700;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Vulf Mono';
+    src         : url('/fonts/VulfMono/VulfMono-Black.woff2') format('woff2');
+    font-weight : 900;
+    font-style  : normal;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Vulf Mono';
+    src         : url('/fonts/VulfMono/VulfMono-LightItalic.woff2') format('woff2');
+    font-weight : 300;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Vulf Mono';
+    src         : url('/fonts/VulfMono/VulfMono-Italic.woff2') format('woff2');
+    font-weight : 400;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Vulf Mono';
+    src         : url('/fonts/VulfMono/VulfMono-BoldItalic.woff2') format('woff2');
+    font-weight : 700;
+    font-style  : italic;
+    font-display: swap;
+}
+
+@font-face
+{
+    font-family : 'Vulf Mono';
+    src         : url('/fonts/VulfMono/VulfMono-BlackItalic.woff2') format('woff2');
+    font-weight : 900;
+    font-style  : italic;
+    font-display: swap;
+}
+
+html.font-terminal body 
+{
+    font-family     : 'IBM-VGA', sans-serif;
+    font-size       : 16px;
+    line-height     : 1.5;
+    background-color: var(--bg);
+    color           : var(--fg);
+}
+
+html.font-sans body
+{
+  font-family     : 'ABC Areal', sans-serif;
+  font-size       : 16px;
+  line-height     : 1.5;
+  background-color: var(--bg);
+  color           : var(--fg);
+}
+
+html.font-iosevka body
+{
+  font-family     : 'Iosevka Term Extended', monospace;
+  font-size       : 16px;
+  line-height     : 1.5;
+  background-color: var(--bg);
+  color           : var(--fg);
+}
+
+code,
+pre,
+kbd,
+samp,
+.cm-editor,
+.cm-scroller,
+.cm-content,
+.cm-gutters
+{
+  font-family: var(--code-font, 'IBM-VGA', monospace);
+}
+
+/* Keep nested code and editor layers at 12px beside 16px body text. */
+html.font-garamond :is(code, pre, kbd, samp, .cm-editor, .cm-scroller, .cm-content, .cm-gutters)
+{
+  font-size: 0.75rem;
+}
+
+html.font-garamond .tok-comment,
+html.font-garamond .hljs-comment
+{
+  font-style: italic;
+}
+
+/* terminal version has a little bigger letterspacing */
+html.font-sans h1,
+html.font-sans h2,
+html.font-sans h3
+{
+  letter-spacing: normal;
+}
+
+ul 
+{
+    list-style-position: outside;
+    padding-left       : 1.5rem;
+}
+
+ul li 
+{
+    text-indent : 0;
+    padding-left: 0;
+}
+
+/*
+p
+{
+  margin-bottom: 1em;
+}
+*/
+
+
+#content ul li::marker,
+main#home ul li::marker
+{
+    content     : '* ';
+    padding-left: 10%;
+}
+
+a
+{
+    color          : var(--color__01);
+    text-decoration: underline;
+}
+
+a:hover
+{
+    color          : var(--color__03);
+    text-decoration: none;
+}
+
+pre
+{
+    margin     : 24px 0;
+    padding    : 16px;
+    overflow-x : auto;
+    border     : 1px solid var(--color__01);
+    white-space: pre;
+}
+
+em
+{
+  color: var(--color__03);
+}
+/* need to override styles for some reason */
+/* syntax highlighting */
+/* add different font for garamond version */
+/* --------------------------------------------- */
+.hljs
+{
+    font-family: var(--code-font, 'IBM-VGA', monospace);
+    font-size  : 16px;
+}
+
+pre code > span::before 
+{
+  content   : counter(line);
+  position  : absolute;
+  left      : -2.5ch;
+  color     : var(--color__04);
+  text-align: right;
+  width     : 2ch;
+}
+
+.hljs-string
+{
+    color: var(--color__04);;
+}
+
+.hljs-comment
+{
+    color: var(--color__04);
+}
+
+.hljs-keyword
+{
+    color: var(--color__01);
+}
+
+.hljs-number
+{
+    color: var(--color__03);
+}
+
+.hljs-literal
+{
+    color: var(--color__02);
+}
+
+.hljs-tag, .hljs-meta
+{
+  color: var(--color__02);
+}
+
+.hljs-attr
+{
+  color: var(--color__01);
+}
+
+.hljs-selector-tag
+{
+  color: var(--color__01);
+}
+
+.hljs-attribute
+{
+  color: var(--color__02);
+}
+
+/* JAVASCRIPT */
+
+.language-js .hljs-variable,
+.language-js .hljs-property
+{
+  color: var(--color__02);
+}
+
+.language-js .hljs-title.function_
+{
+  color: var(--color__03);
+}
+
+/* --------------------------------------------- */
+
+:root
+{
+    --page-pad: clamp(16px, 4vw, 40px);
+    /* Keep the terminal layout's measure when the reading font changes. */
+    --content-max: 39rem;
+    --site-notice-height: 0px;
+}
+
+html
+{
+  scroll-behavior: smooth;
+}
+
+html, body{margin:0;}
+
+*,
+*::before,
+*::after
+{
+  box-sizing: border-box;
+}
+
+body
+{
+    min-width       : 0;
+    padding         : var(--page-pad);
+    background-color: var(--bg);
+    color           : var(--fg);
+    overflow-x      : clip;
+
+    /* Match Areal's measured x-height (8.304px at 16px) without resizing
+       line boxes or rem spacing. At the 16px base, this renders terminal
+       at about 18.98px, Iosevka at 15.97px, and Garamond at 20.76px. */
+    font-size-adjust: 0.519;
+}
+
+main#home
+{
+  max-width: 90rem;
+}
+
+main 
+{
+  max-width   : var(--content-max);
+  margin-left : clamp(16px, 5vw, 80px); /* push in a bit from edge, scales */
+  margin-right: auto;         /* no equal centering */
+}
+
+h1 
+{
+  /* was 48px; now fluid 34–64px */
+  font-size     : clamp(34px, 5.5vw, 64px);
+  letter-spacing: clamp(0.04em, 0.6vw, 0.12em);
+  line-height   : 0.95; /* a little more breathing room on narrow screens */
+  margin-top    : 16px;
+  text-transform: uppercase;
+  color         : var(--color__01);
+}
+
+h2 {
+  /* was 32px; now fluid 24–40px */
+  font-size     : clamp(24px, 3.5vw, 40px);
+  letter-spacing: clamp(0.04em, 0.5vw, 0.1em);
+  line-height   : 1;
+  margin-top    : 16px;
+  text-transform: uppercase;
+  color         : var(--color__02);
+}
+
+h1, h2
+{
+  word-break   : keep-all;
+  overflow-wrap: anywhere;
+}
+
+
+blockquote
+{
+    margin-left : clamp(0.75rem, 3vw, 2rem);
+    padding-left: 1rem;
+
+}
+
+#toc
+{
+  max-width: 20rem;
+}
+
+@media (max-width: 1000px)
+{
+  #toc 
+  {
+    max-width: 15rem;
+    font-size: 0.875rem;
+  }
+}
+
+#breadcrumbs
+{
+    letter-spacing: 1px;
+}
+
+.breadcrumb-strip
+{
+  background-color: var(--bg);
+  border-bottom   : 0;
+}
+
+.breadcrumb-strip.breadcrumb-sticky
+{
+  background-color: transparent;
+  background-image:
+    linear-gradient(45deg, var(--bg) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--bg) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--bg) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--bg) 75%);
+  background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+  background-size    : 4px 4px;
+}
+
+/* Make YouTube iframes responsive */
+.markdown iframe[src*="youtube.com/embed"],
+.markdown iframe[src*="youtu.be"] {
+  width        : 100%;
+  max-width    : 100%;
+  aspect-ratio : 16 / 9;  /* modern browsers calculate height for you */
+  height       : auto;
+  display      : block;
+  border       : 0;
+  margin-top   : 16px;
+  margin-bottom: 16px;
+}
+
+.markdown {
+  max-width: 960px;      /* tweak to taste */
+  margin   : 24px auto;
+}
+
+ol li
+{
+  list-style-type: decimal-leading-zero;
+}
+
+/* FIX markdown iframe rendering */
+.markdown iframe
+{
+  width    : 100%;
+  max-width: 100%;
+  display  : block;
+  border   : 0;
+}
+
+html.font-garamond body 
+{
+  font-family   : 'EB-Garamond', serif;
+  font-weight   : 400;
+  font-synthesis: none;
+}
+
+html.font-garamond h1
+{
+  font-style    : italic;
+  text-transform: none;
+}
+
+html.font-garamond h1, html.font-garamond h2, html.font-garamond h3
+{
+  font-style    : italic;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+html.font-garamond .home-page h1
+{
+  font-style: normal;
+}

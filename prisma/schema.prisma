@@ -1,0 +1,520 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/**
+ * =======================
+ * AUTH / ADMIN
+ * =======================
+ */
+
+model Admin {
+  id  Int    @id @default(autoincrement())
+  key String @unique
+}
+
+// Public project-planning boards are independent of gradebook assignments.
+model GroupBoard {
+  id        Int      @id @default(autoincrement())
+  classCode String
+  semester  String
+  stateJson String
+  revision  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([classCode, semester])
+}
+
+/**
+ * =======================
+ * CORE ENTITIES
+ * =======================
+ */
+
+model Student {
+  id         Int    @id @default(autoincrement())
+  first_name String
+  last_name  String
+  PNum       String @unique
+  email      String @unique
+  isTestStudent Boolean @default(false)
+
+  enrollments       join__STUDENTandOFFERING[]
+  projectGrades     ProjectGrade[]
+  exerciseGrades    ExerciseGrade[]
+  projectModifiers  ProjectModifier[]
+  exerciseModifiers ExerciseModifier[]
+  studentExercises  StudentExercise[]
+
+  gradeModifiers      GradeModifier[]
+  studentProjects     StudentProject[]
+  participationGrades ParticipationGrade[]
+  attendanceRecords   AttendanceRecord[]
+  dungeonResponses    DungeonResponse[]
+  dungeonPlayers      DungeonPlayer[]
+  dungeonRuns         DungeonRun[]
+}
+
+/**
+ * =======================
+ * ACADEMICS
+ * =======================
+ */
+
+model Class {
+  id         Int    @id @default(autoincrement())
+  name       String
+  course_num String
+
+  offerings ClassOffering[]
+}
+
+model Semester {
+  id     Int    @id @default(autoincrement())
+  year   Int
+  season String
+
+  offerings ClassOffering[]
+}
+
+/**
+ * =======================
+ * CLASS OFFERING
+ * =======================
+ */
+
+model ClassOffering {
+  id         Int @id @default(autoincrement())
+  classId    Int
+  semesterId Int
+  completed  Boolean @default(false)
+
+  gradingType             String? // "PROJECTS_ONLY", "MIXED"
+  gradingCapsEnabled      Boolean   @default(false)
+  gradesInProgress        Boolean   @default(false)
+  gradesInProgressMessage String?
+  attendanceStartDate     DateTime?
+  attendanceEndDate       DateTime?
+  attendanceMeetingDays   String?
+
+  class    Class    @relation(fields: [classId], references: [id])
+  semester Semester @relation(fields: [semesterId], references: [id])
+
+  projects            Project[]
+  exercises           Exercise[]
+  weights             GradingWeight[]
+  enrollments         join__STUDENTandOFFERING[]
+  participationGrades ParticipationGrade[]
+  attendanceMeetings  AttendanceMeeting[]
+  classLinks          ClassLink[]
+  dungeonCampaigns    DungeonCampaign[]
+
+  @@unique([classId, semesterId])
+}
+
+/**
+ * =======================
+ * ENROLLMENT
+ * =======================
+ */
+
+model join__STUDENTandOFFERING {
+  id         Int @id @default(autoincrement())
+  studentId  Int
+  offeringId Int
+
+  finalGrade   Float?
+  finalComment String?
+
+  student  Student       @relation(fields: [studentId], references: [id])
+  offering ClassOffering @relation(fields: [offeringId], references: [id])
+
+  classModifiers ClassModifier[]
+
+  @@unique([studentId, offeringId])
+}
+
+/**
+ * =======================
+ * PROJECTS
+ * =======================
+ */
+
+model Project {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  type        String?
+  slug        String?
+  pageSlug    String?
+  published   Boolean @default(true)
+
+  offeringId Int
+  offering   ClassOffering @relation(fields: [offeringId], references: [id])
+
+  rubricItems RubricItem[]
+  grades      ProjectGrade[]
+  modifiers   ProjectModifier[]
+
+  gradeModifiers  GradeModifier[]
+  studentProjects StudentProject[]
+  milestones      ProjectMilestone[]
+
+  @@unique([offeringId, slug])
+}
+
+model ProjectMilestone {
+  id        Int      @id @default(autoincrement())
+  projectId Int
+  kind      String
+  label     String
+  date      DateTime
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@index([projectId, date])
+}
+
+model ClassLink {
+  id         Int    @id @default(autoincrement())
+  offeringId Int
+  label      String
+  url        String
+  sortOrder  Int    @default(0)
+
+  offering ClassOffering @relation(fields: [offeringId], references: [id])
+
+  @@index([offeringId, sortOrder])
+}
+
+model AttendanceMeeting {
+  id         Int      @id @default(autoincrement())
+  offeringId Int
+  date       DateTime
+  kind       String   @default("CLASS")
+  note       String?
+
+  offering ClassOffering      @relation(fields: [offeringId], references: [id])
+  records  AttendanceRecord[]
+
+  @@unique([offeringId, date])
+  @@index([offeringId, date])
+}
+
+model AttendanceRecord {
+  id        Int    @id @default(autoincrement())
+  meetingId Int
+  studentId Int
+  status    String
+
+  meeting AttendanceMeeting @relation(fields: [meetingId], references: [id])
+  student Student           @relation(fields: [studentId], references: [id])
+
+  @@unique([meetingId, studentId])
+  @@index([studentId])
+}
+
+model RubricItem {
+  id        Int    @id @default(autoincrement())
+  projectId Int
+  name      String
+  type      String
+  weight    Float?
+
+  project Project        @relation(fields: [projectId], references: [id])
+  grades  ProjectGrade[]
+}
+
+model ProjectGrade {
+  id           Int     @id @default(autoincrement())
+  studentId    Int
+  projectId    Int
+  rubricItemId Int?
+  score        Float
+  comment      String?
+
+  student    Student     @relation(fields: [studentId], references: [id])
+  project    Project     @relation(fields: [projectId], references: [id])
+  rubricItem RubricItem? @relation(fields: [rubricItemId], references: [id])
+
+  @@unique([studentId, projectId, rubricItemId])
+}
+
+model ProjectModifier {
+  id        Int     @id @default(autoincrement())
+  projectId Int
+  studentId Int
+  name      String
+  points    Float
+  reason    String?
+
+  project Project @relation(fields: [projectId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+}
+
+/**
+ * =======================
+ * EXERCISES
+ * =======================
+ */
+
+model Exercise {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  maxScore    Float   @default(100)
+
+  offeringId Int
+  offering   ClassOffering @relation(fields: [offeringId], references: [id])
+
+  grades           ExerciseGrade[]
+  modifiers        ExerciseModifier[]
+  studentExercises StudentExercise[]
+}
+
+model ExerciseGrade {
+  exerciseId Int
+  studentId  Int
+  score      Float
+  comment    String?
+
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+  student  Student  @relation(fields: [studentId], references: [id])
+
+  @@id([exerciseId, studentId])
+}
+
+model ExerciseModifier {
+  id         Int     @id @default(autoincrement())
+  exerciseId Int
+  studentId  Int
+  name       String
+  points     Float
+  reason     String?
+
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+  student  Student  @relation(fields: [studentId], references: [id])
+}
+
+model StudentExercise {
+  id         Int     @id @default(autoincrement())
+  studentId  Int
+  exerciseId Int
+  completed  Boolean @default(false)
+
+  student  Student  @relation(fields: [studentId], references: [id])
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+
+  @@unique([studentId, exerciseId])
+}
+
+/**
+ * =======================
+ * CLASS-LEVEL MODIFIERS
+ * =======================
+ */
+
+model ClassModifier {
+  id           Int       @id @default(autoincrement())
+  enrollmentId Int
+  name         String
+  points       Float
+  reason       String?
+  date         DateTime?
+
+  enrollment join__STUDENTandOFFERING @relation(fields: [enrollmentId], references: [id])
+}
+
+/**
+ * =======================
+ * GRADING WEIGHTS
+ * =======================
+ */
+
+model GradingWeight {
+  id         Int    @id @default(autoincrement())
+  offeringId Int
+  category   String // "projects", "exercises", "participation"
+  weight     Float // 0–1 or 0–100
+
+  offering ClassOffering @relation(fields: [offeringId], references: [id])
+
+  @@unique([offeringId, category])
+}
+
+model GradeModifier {
+  id        Int     @id @default(autoincrement())
+  projectId Int
+  studentId Int
+  name      String
+  points    Float
+  reason    String?
+
+  student Student @relation(fields: [studentId], references: [id])
+  project Project @relation(fields: [projectId], references: [id])
+}
+
+model StudentProject {
+  id        Int     @id @default(autoincrement())
+  studentId Int
+  projectId Int
+  graded    Boolean @default(false)
+  completed Boolean @default(false)
+
+  student Student @relation(fields: [studentId], references: [id])
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@unique([studentId, projectId])
+}
+
+model ParticipationGrade {
+  id         Int     @id @default(autoincrement())
+  studentId  Int
+  offeringId Int
+  score      Float
+  latenesses Int     @default(0)
+  absences   Int     @default(0)
+  comment    String?
+
+  student  Student       @relation(fields: [studentId], references: [id])
+  offering ClassOffering @relation(fields: [offeringId], references: [id])
+
+  @@unique([studentId, offeringId])
+}
+
+/**
+ * =======================
+ * DUNGEON LEARNING MODE
+ * =======================
+ */
+
+model DungeonCampaign {
+  id                 Int      @id @default(autoincrement())
+  offeringId         Int
+  slug               String
+  name               String
+  published          Boolean  @default(false)
+  freePlayEnabled    Boolean  @default(false)
+  classSessionActive Boolean  @default(false)
+  breakMode          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  offering ClassOffering       @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+  chambers DungeonChamber[]
+  entities DungeonGameEntity[]
+  players  DungeonPlayer[]
+  runs     DungeonRun[]
+
+  @@unique([offeringId, slug])
+  @@index([offeringId, published])
+}
+
+model DungeonChamber {
+  id                 Int      @id @default(autoincrement())
+  campaignId         Int
+  slug               String
+  title              String
+  articleSlug        String?
+  prompt             String?
+  sortOrder          Int      @default(0)
+  published          Boolean  @default(false)
+  responseRequired   Boolean  @default(true)
+  requireWholeRoster Boolean  @default(true)
+  mapX               Int      @default(64)
+  mapY               Int      @default(64)
+  configurationJson  String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  campaign      DungeonCampaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  responses     DungeonResponse[]
+  prerequisites DungeonChamberDependency[] @relation("DungeonChamberPrerequisites")
+  unlocks       DungeonChamberDependency[] @relation("DungeonChamberUnlocks")
+
+  @@unique([campaignId, slug])
+  @@index([campaignId, sortOrder])
+}
+
+model DungeonChamberDependency {
+  chamberId      Int
+  prerequisiteId Int
+  createdAt      DateTime @default(now())
+
+  chamber      DungeonChamber @relation("DungeonChamberPrerequisites", fields: [chamberId], references: [id], onDelete: Cascade)
+  prerequisite DungeonChamber @relation("DungeonChamberUnlocks", fields: [prerequisiteId], references: [id], onDelete: Cascade)
+
+  @@id([chamberId, prerequisiteId])
+  @@index([prerequisiteId])
+}
+
+model DungeonResponse {
+  id          Int       @id @default(autoincrement())
+  chamberId   Int
+  studentId   Int
+  body        String
+  completedAt DateTime?
+  submittedAt DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  chamber DungeonChamber @relation(fields: [chamberId], references: [id], onDelete: Cascade)
+  student Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([chamberId, studentId])
+  @@index([studentId, submittedAt])
+}
+
+model DungeonGameEntity {
+  id         Int      @id @default(autoincrement())
+  campaignId Int
+  kind       String
+  slug       String
+  name       String
+  statsJson  String?
+  assetPath  String?
+  published  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  campaign DungeonCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, kind, slug])
+  @@index([campaignId, kind])
+}
+
+model DungeonPlayer {
+  id             Int      @id @default(autoincrement())
+  campaignId     Int
+  studentId      Int
+  currentChamber Int      @default(0)
+  experience     Int      @default(0)
+  stateJson      String?
+  updatedAt      DateTime @updatedAt
+
+  campaign DungeonCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  student  Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, studentId])
+}
+
+model DungeonRun {
+  id                Int       @id @default(autoincrement())
+  campaignId        Int
+  studentId         Int
+  score             Int       @default(0)
+  extraCreditPoints Float     @default(0)
+  startedAt         DateTime  @default(now())
+  endedAt           DateTime?
+  stateJson         String?
+
+  campaign DungeonCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  student  Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, studentId, startedAt])
+}

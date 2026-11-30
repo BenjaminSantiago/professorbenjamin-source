@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<link rel="stylesheet" href="uhstyle2.css">
+		<title>meow2</title>
+
+		<style>
+		/* 
+		this is how this part original was written
+		<button1>
+		{ 
+		scale: 300px;
+		background: #ffffff;
+		color: #000000;
+		}
+		*/
+
+		/* it should be like this: */
+
+		button1
+		{
+		/* 
+		scale has to be a percentage or a number, a "scale factor" 
+		so if you wanted to make it 3 times bigger, you could do
+		300% or 3
+		*/
+		scale     : 300%; 
+		background: #ffffff;
+		color     : #000000;
+		}
+
+		/* this was other CSS you had in this file */
+		/* --------------------------------------------- */
+		h1 
+		{
+		color: blue;
+		font-family: verdana;
+		font-size: 300%;
+		}
+		p {
+		color: blueviolet;
+		font-family: courier;
+		font-size: 160%;
+		}
+
+		.carousel
+		{   
+			background-color: #FF0000;
+			/* total carousel width */
+			width   : 450px;
+			height: 200px; 
+			overflow: hidden;
+		}
+
+		.track
+		{
+			display   : flex;
+			/* gaps between images*/
+			gap       : 10px;
+			transition: transform .25s;
+		}
+
+		.track 
+		{
+			/* size of images */
+			width      : 150px;
+			height     : 150px;
+			object-fit : cover;
+			flex-shrink: 0;
+		}
+		
+		div 
+		{
+		width           : 300px;
+		margin          : auto;
+		background-color: #7888b3;
+		}
+
+		body 
+		{
+		background-image     : url('Web background.jpg');
+		background-attachment: fixed;
+		width                : 100vw;
+		height               : 100vh;
+		}
+
+		button
+		{
+		border          : none;
+		color           : black;
+		background-color: green;
+		padding         : 15px 32px;
+		display         : inline-block;
+		font-size       : 16px;
+		margin          : 4px 2 px;
+		cursor          : pointer;
+		}
+
+		button 
+		{ 
+		/* this was misspelled */
+		position: relative;
+		left    : 10px;
+		top     : 10 px;
+		}
+		/* --------------------------------------------- */
+		</style>
+
+	</head>
+	<body>
+
+		<h1>hi</h1>
+		<p>hello.</p>
+
+		<!--
+			so div2 is not an existing tag,
+			you can technically do this, 
+			but it won't display as a div
+			
+			if you want a div to reference like this
+			I would just give it a class as below
+		-->
+		<div id = "second">please work??<div>
+
+		<!--
+			if you want a carousel here, 
+			you need to have images actually here, 
+			inside the carousel
+		-->
+		<div class = "carousel">
+		Hello, wussup!
+		This is my article about taylor swift. Here's a picture of tailor swift!
+		</div>
+	</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+
+
+

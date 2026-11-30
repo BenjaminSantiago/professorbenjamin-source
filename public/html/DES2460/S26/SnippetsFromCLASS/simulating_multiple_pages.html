@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+        <title>(DES2460) Simulating Multiple Pages/ Persistent Audio </title>
+        <style>
+            /* font import stuff from google fonts */
+            /* --------------------------------------------------- */
+            .tomorrow-thin {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 100;
+            font-style: normal;
+            }
+
+            .tomorrow-extralight {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 200;
+            font-style: normal;
+            }
+
+            .tomorrow-light {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 300;
+            font-style: normal;
+            }
+
+            .tomorrow-regular {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 400;
+            font-style: normal;
+            }
+
+            .tomorrow-medium {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 500;
+            font-style: normal;
+            }
+
+            .tomorrow-semibold {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 600;
+            font-style: normal;
+            }
+
+            .tomorrow-bold 
+            {
+                font-family   : "Tomorrow", sans-serif;
+                font-weight   : 700;
+                font-style    : normal;
+                letter-spacing: 2px;
+            }
+
+            .tomorrow-extrabold {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 800;
+            font-style: normal;
+            }
+
+            .tomorrow-black {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 900;
+            font-style: normal;
+            }
+
+            .tomorrow-thin-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 100;
+            font-style: italic;
+            }
+
+            .tomorrow-extralight-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 200;
+            font-style: italic;
+            }
+
+            .tomorrow-light-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 300;
+            font-style: italic;
+            }
+
+            .tomorrow-regular-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 400;
+            font-style: italic;
+            }
+
+            .tomorrow-medium-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 500;
+            font-style: italic;
+            }
+
+            .tomorrow-semibold-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 600;
+            font-style: italic;
+            }
+
+            .tomorrow-bold-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 700;
+            font-style: italic;
+            }
+
+            .tomorrow-extrabold-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 800;
+            font-style: italic;
+            }
+
+            .tomorrow-black-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 900;
+            font-style: italic;
+            }
+            /* --------------------------------------------------- */
+            
+            body 
+            {
+                margin        : 0;
+                font-family   : sans-serif;
+                text-transform: uppercase;
+            }
+
+            button
+            {
+                background-color: #000000;
+                color           : #FFFFFF;
+                border          : none;
+                padding         : 10px 40px;
+                text-transform  : uppercase;
+            }
+
+            /* make the cursor a hand */
+            button:hover
+            {
+                background-color: #FF00FF;
+                cursor          : pointer;
+            }
+
+            /* move the button a little when you press down */
+            button:active
+            {
+                background-color: #9900FF;
+                transform       : translateY(5px) translateX(5px);
+            }
+
+            /* Top control strip */
+            .top-bar 
+            {
+                height         : 10vh;
+                background     : #FFFF00;
+                color          : white;
+                display        : flex;
+                align-items    : center;
+                justify-content: space-between;
+                padding        : 0 20px;
+            }
+
+            .nav-buttons button 
+            {
+                margin-right: 10px;
+                padding     : 8px 12px;
+                cursor      : pointer;
+            }
+
+            /* Page sections */
+            /* display is set to none for each page */
+            /*
+                this means that each page will be hidden 
+                by default. Then when we click a link, 
+                it will reveal the page we specify
+            */
+            .page 
+            {
+                height         : 90vh;
+                display        : none;
+                align-items    : center;
+                justify-content: center;
+                font-size      : 3rem;
+                color          : white;
+            }
+
+            /* this is just to visually separate the pages */
+            #red    { background: #FF0000;    }
+            #blue   { background: #0000FF;    }
+            #green 
+            { 
+                background: #00FF00;
+                color     : #000000;
+            }
+
+            /* 
+            this will actually show the content
+            our script "gives" this class to the active page
+            */
+            .active
+            {
+                display: flex;
+                flex-direction: column;
+            }
+        </style>
+    </head>
+    <body class = "tomorrow-bold">
+
+    <!-- AUDIO -->
+    <audio id="bg_music" src="audio/telepath.mp3" loop></audio>
+
+    <!-- TOP STRIP -->
+    <div class="top-bar">
+        <button class = "tomorrow-bold" onclick="toggleAudio()" id="audio_button">Play</button>
+
+        <!-- these show other pages -->
+        <!-- but we could do the same with links within the page if we want -->
+        <div class="nav-buttons">
+        <button class = "tomorrow-bold" onclick="showPage('red')">Red</button>
+        <button class = "tomorrow-bold" onclick="showPage('blue')">Blue</button>
+        <button class = "tomorrow-bold" onclick="showPage('green')">Green</button>
+        </div>
+    </div>
+
+    <!-- PAGES -->
+    <div id="red" class="page active">
+        <h2>RED PAGE</h2>
+        <button class = "tomorrow-bold" onclick="showPage('blue')">Blue</button>
+    </div>
+
+    <div id="blue" class="page">
+        <h2>BLUE PAGE</h2>
+        <button class = "tomorrow-bold" onclick="showPage('green')">Green</button>
+    </div>
+    <div id="green" class="page">
+        <h2>GREEN PAGE</h2>
+        <button class = "tomorrow-bold" onclick="showPage('red')">Red</button>
+    </div>
+
+    <script>
+        const audio = document.getElementById("bg_music");
+        const audioBtn = document.getElementById("audio_button");
+
+        //this is the same as the other example
+        function toggleAudio() 
+        {
+            if (audio.paused) 
+            {
+                audio.play();
+                audioBtn.textContent = "Pause";
+            } else 
+            {
+                audio.pause();
+                audioBtn.textContent = "Play";
+            }
+        }
+
+        //we call this to swith pages, 
+        //where it says "id" 
+        //you say which element you want to show
+        //(see "onclick" in the buttons in HTML)
+        function showPage(id) 
+        {
+            //hide errrrrrthing
+            document.querySelectorAll(".page").forEach(page => 
+            {
+                page.classList.remove("active");
+            });
+
+            //show the one we asked for
+            document.getElementById(id).classList.add("active");
+        }
+    </script>
+
+    </body>
+</html>

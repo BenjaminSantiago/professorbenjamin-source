@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang = "en">
+
+<head>
+    <meta charset = "utf-8">
+    <title>APOPHENIA </title>
+
+    <style>
+    /*-------------------------------------------------------*/
+    body
+    {
+        margin  : 0;
+        overflow: hidden;
+    }
+    /*-------------------------------------------------------*/
+    </style>
+</head>
+
+<body>
+    <canvas id = "the_canvas"></canvas>
+    <!-- DEPENDENCIES -->
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__button.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__letterFALLING.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__mode.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__object.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/FUNC__ears.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/FUNC__util.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/MODE__game.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/MODE__others.js"></script>
+    
+    <!-- MAIN SCRIPT -->
+    <script>
+        //vars and initial declarations
+        //-------------------------------------------------------
+        const canvas    = document.getElementById("the_canvas");
+        const c         = canvas.getContext("2d");
+        const DEBUGGING = false;
+        let winner;
+
+        //update with mousemove
+        let mouse_x;
+        let mouse_y; 
+
+        //this is the speed that things fall and move on the ground plane
+        const speed = 10; 
+
+        //randomly pull from this for letters falling
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        //how long to wait before dropping new letters
+        let interval       = 0;
+        let interval__max  = 50;
+        let lettersFALLING = true;
+        let max_letters    = 20;
+
+        let gameMODE
+        //START GAME
+        if(DEBUGGING)
+        {
+            gameMODE = MODE.game;
+        }else
+        {
+            gameMODE = MODE.title;
+        }
+        
+        let letter_img            = [];
+        let letter_w              = [];
+        let letter_h              = [];
+        let gameover_line_colors  = {};
+        let story_step            = 0;
+        let story_step_timer      = 0;
+        let story_tiles           = [];
+        let story_fragments       = [];
+        let story_wall_ready      = false;
+        let story_words           = [];
+        let player_select_turn    = 1;
+        let player_select_choice  = "kai";
+        let selected_player_1     = "shmo";
+        let selected_player_2     = "kai";
+        let idle_frames           = 0;
+        let attract_mode          = false;
+        const idle_to_title_max   = 15 * 60;
+        const idle_to_attract_max = 5 * 60;
+        let squish_pause_frames   = 0;
+        const squish_pause_max    = 60;
+        let total_letters         = 0;
+        let letter_speed_interval = 10; 
+        const letter_fall_speed__base = 5;
+        const letter_fall_speed__max  = 11;
+        let letter_fall_speed         = letter_fall_speed__base;
+
+        //color palette from image
+        class palette
+        {
+            static PINK   = "#c1636c";
+            static NAVY   = "#384874";
+            static BLUE_1 = "#2553a5";
+            static BLUE_2 = "#134e8e";
+            static RED    = "#8d3e3f";
+        }
+
+        let   screen_scroll = 0;
+        const bg            = new Image();
+        const clouds__0     = new Image();
+        const clouds__1     = new Image();
+        const clouds__2     = new Image();
+        const clouds__3     = new Image();
+        const clouds__4     = new Image();
+        const sfx__death    = new Audio("audio/JOEandDIEGO/death.mp3");
+        const sfx__jump     = new Audio("audio/JOEandDIEGO/jump.mp3");
+
+        bg.src        = "img/JOEandDIEGO/bg/bg.webp";
+        clouds__0.src = "img/JOEandDIEGO/bg/clouds__0.webp"
+        clouds__1.src = "img/JOEandDIEGO/bg/clouds__1.webp"
+        clouds__2.src = "img/JOEandDIEGO/bg/clouds__2.webp"
+        clouds__3.src = "img/JOEandDIEGO/bg/clouds__3.webp"
+        clouds__4.src = "img/JOEandDIEGO/bg/clouds__4.webp"
+        sfx__death.preload = "auto";
+        sfx__jump.preload = "auto";
+
+        //load the letters
+        for(let i = 0; i < 26; i++)
+        {
+            letter_img.push(new Image());
+            letter_w.push();
+            letter_h.push();
+
+            letter_img[i].src = `img/JOEandDIEGO/letters/${i}.png`;
+            letter_img[i].addEventListener("load", () => 
+            {   
+                letter_w[i] = letter_img[i].width;
+                letter_h[i] = letter_img[i].height;
+            });
+        }
+
+        let sprites__shmo__BLUE = [];
+        let sprites__shmo__RED  = [];
+
+        let sprites__kai__BLUE  = [];
+        let sprites__kai__RED   = [];     
+
+        load__sprites("img/JOEandDIEGO/sprites/shmo__BLUE__", sprites__shmo__BLUE);
+        load__sprites("img/JOEandDIEGO/sprites/shmo__RED__",  sprites__shmo__RED);
+        load__sprites("img/JOEandDIEGO/sprites/kai__BLUE__",  sprites__kai__BLUE);
+        load__sprites("img/JOEandDIEGO/sprites/kai__RED__",   sprites__kai__RED);
+
+        const img__play__OFF     = new Image();
+        const img__play__ON      = new Image();
+        const img__playagain__OFF = new Image();
+        const img__playagain__ON  = new Image();
+        const img__arrow__OFF    = new Image();
+        const img__arrow__ON     = new Image();
+              img__play__OFF.src = "img/JOEandDIEGO/text/BTN__play__OFF.png";
+              img__play__ON.src  = "img/JOEandDIEGO/text/BTN__play__ON.png";
+              img__playagain__OFF.src = "img/JOEandDIEGO/text/BTN__playAGAIN__OFF.png";
+              img__playagain__ON.src  = "img/JOEandDIEGO/text/BTN__playAGAIN__ON.png";
+              img__arrow__OFF.src = "img/JOEandDIEGO/text/gametextbox-09.png";
+              img__arrow__ON.src  = "img/JOEandDIEGO/text/gametextbox-10.png";
+
+        const text_story = new Image();
+        text_story.src = "img/JOEandDIEGO/text/gametextbox-02.png";
+        const text_player_select = new Image();
+        text_player_select.src = "img/JOEandDIEGO/text/gametextbox-01.png";
+        const crack_1 = new Image();
+        const crack_2 = new Image();
+        const crack_3 = new Image();
+        crack_1.src = "img/JOEandDIEGO/cracks/crack1.png";
+        crack_2.src = "img/JOEandDIEGO/cracks/crack2.png";
+        crack_3.src = "img/JOEandDIEGO/cracks/crack3.png";
+
+        //instantiations we have to do
+        const player_1        = new player(0, 200, 190, 190, "player", sprites__shmo__BLUE);
+        const player_2        = new player(0, 0, 190, 190, "player", sprites__kai__RED);
+        const ground_plane    = new object(0, canvas.width - 40, canvas.width, 40, "#FF00FF", "bg");
+              start           = new button(0, 0, 200, 100, img__play__OFF, img__play__ON);
+              restart         = new button(0, 0, 200, 100, img__playagain__OFF, img__playagain__ON);
+              story_to_player = new button(canvas.width - 50, canvas.height, 90, 90, img__arrow__OFF, img__arrow__ON);
+
+        //give buttons their press functions
+        start.set__BUTTONfunction(() => 
+        {
+            start__STORY();
+        })
+
+        restart.set__BUTTONfunction(() =>
+        {
+            start__GAME();
+        })
+        
+        //reposition button on img load
+        img__play__OFF.addEventListener('load', () =>
+        {
+            let sf = 0.4;
+            start.w = img__play__OFF.width * sf;
+            start.h = img__play__OFF.height * sf; 
+            start.x           = canvas.width/2 - start.w/2;
+            start.y           = canvas.height/2 - start.h/2;
+        });
+
+        img__playagain__OFF.addEventListener('load', () =>
+        {
+            let sf = 0.4;
+            restart.w = img__playagain__OFF.width * sf;
+            restart.h = img__playagain__OFF.height * sf;
+        });
+
+        img__arrow__OFF.addEventListener('load', () =>
+        {
+            let sf = 0.5;
+            story_to_player.w = img__arrow__OFF.width * sf;
+            story_to_player.h = img__arrow__OFF.height * sf;
+        });
+        
+        story_to_player.set__BUTTONfunction(() =>
+        {
+            advance__STORY();
+        })
+
+        //put objects into array(s)
+        let objects = [player_1, player_2, ground_plane];
+        let letters = []; //<-- managed dynamically
+
+        const titleIMG = new Image();
+        titleIMG.src = "img/JOEandDIEGO/logo.png";
+        //-------------------------------------------------------
+
+        //-------------------------------------------------------
+        function draw_screen()
+        {
+            //CLEAR/REFRESH THE SCREEN
+            c.fillStyle = "#FFFFFF";
+            c.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (gameMODE == MODE.game)
+            {
+                check__COLLISIONS();
+                if(squish_pause_frames > 0)
+                {
+                    draw__GAMEobjects();
+                    squish_pause_frames--;
+
+                    if(squish_pause_frames <= 0 && winner)
+                    {
+                        gameMODE = MODE.game_over;
+                    }
+                }else
+                {
+                    update__POSITIONS();
+                    draw__GAMEobjects();
+                    manage__ARRAYS();
+                }
+
+            }else if(gameMODE == MODE.title)        { mode__TITLE()         }
+             else if(gameMODE == MODE.story)        { mode__STORY()         }
+             else if(gameMODE == MODE.player_select){ mode__playerSELECT()  }
+             else if(gameMODE == MODE.game_over)    { mode__gameOVER()      }
+
+            if(gameMODE == MODE.title || gameMODE == MODE.story || gameMODE == MODE.game_over)
+            {
+                idle_frames++;
+            }else
+            {
+                idle_frames = 0;
+            }
+
+            if(gameMODE == MODE.game_over && idle_frames >= idle_to_title_max)
+            {
+                attract_mode = false;
+                idle_frames = 0;
+                gameMODE = MODE.title;
+            }
+
+            if(gameMODE == MODE.title && !attract_mode && idle_frames >= idle_to_attract_max)
+            {
+                start__STORY(true);
+            }
+
+            update__MENUcursor();
+
+            //RECURRRR R R R
+            requestAnimationFrame(draw_screen)
+        }
+
+        function reset__PLAYERstate(p, x)
+        {
+            p.x = x;
+            p.y = canvas.height - ground_plane.h - p.h;
+            p.status = player.IDLE;
+            p.direction = player.RIGHT;
+            p.jumpSPEED = 0;
+            p.BUTTONjump = false;
+            p.BUTTONleft = false;
+            p.BUTTONright = false;
+            p.SAFE__L = true;
+            p.SAFE__R = true;
+            p.SAFE__U = true;
+            p.SAFE__D = true;
+            p.headHitTarget = null;
+        }
+
+        function reset__GAMEstate()
+        {
+            letters = [];
+            interval = 0;
+            total_letters = 0;
+            letter_fall_speed = letter_fall_speed__base;
+            winner = null;
+            squish_pause_frames = 0;
+            idle_frames = 0;
+            gameover_line_colors = {};
+
+            player_1.sprites = selected_player_1 == "shmo" ? sprites__shmo__BLUE : sprites__kai__BLUE;
+            player_2.sprites = selected_player_2 == "kai" ? sprites__kai__RED : sprites__shmo__RED;
+            reset__PLAYERstate(player_1, canvas.width/2 - player_1.w - 40);
+            reset__PLAYERstate(player_2, canvas.width/2 + 40);
+        }
+
+        function play__SFX(audio_obj)
+        {
+            try
+            {
+                audio_obj.currentTime = 0;
+                audio_obj.play();
+            }catch(err)
+            {
+                // Ignore autoplay-related rejections until the user has interacted.
+            }
+        }
+
+        function reset__STORYstate()
+        {
+            story_step = 0;
+            story_step_timer = 0;
+            story_tiles = [];
+            story_fragments = [];
+            story_words = [];
+            story_wall_ready = false;
+        }
+
+        function enter__PLAYERselect()
+        {
+            attract_mode = false;
+            player_select_turn = 1;
+            player_select_choice = "kai";
+            idle_frames = 0;
+            gameMODE = MODE.player_select;
+        }
+
+        function start__STORY(is_attract = false)
+        {
+            reset__STORYstate();
+            attract_mode = is_attract;
+            player_select_turn = 1;
+            idle_frames = 0;
+            gameMODE = MODE.story;
+        }
+
+        function start__GAME()
+        {
+            attract_mode = false;
+            reset__GAMEstate();
+            gameMODE = MODE.game;
+        }
+
+        //START IT UPPP P P
+        resize_canvas();
+
+        //resize but on start, kinda jank
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        ground_plane.w = canvas.width;
+        ground_plane.y = canvas.height - ground_plane.h;
+
+        player_1.x = canvas.width/2 - player_1.w - 40;
+        player_2.x = canvas.width/2 + 40;
+        player_1.y = canvas.height - ground_plane.h - player_1.h;
+        player_2.y = canvas.height - ground_plane.h - player_2.h;
+
+        draw_screen();
+        //-------------------------------------------------------
+
+        //all our event listeners and key handling! 
+        ears();
+ 
+    </script>
+</body>
+
+</html>

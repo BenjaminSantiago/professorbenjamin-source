@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+
+    <!-- HEAD -->
+    <!-- --------------------------------------------------------------------------------- -->
+
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+
+        <title>Beholder of Igoe </title>
+        <link rel="stylesheet" href="style.css?v=20260730-86">
+        <link rel="stylesheet" href="shared/style.css">
+        <script src="assets/mespeak/mespeak.js"></script>
+        <script src="shared/runtime.js"></script>
+        <script src="shared/interface.js" defer></script>
+        <script src="shared/audio.js" defer></script>
+        <script src="src/app.js?v=20260730-86" defer></script>
+    </head>
+    <!-- --------------------------------------------------------------------------------- -->
+
+    <!-- BOD -->
+    <!-- --------------------------------------------------------------------------------- -->
+
+    <body>
+        <main id="game" aria-label="Beholder of Igoe">
+            <!-- CANVAS -->
+            <!-- ---------------------------- -->
+            <canvas id="view" width="760" height="480" tabindex="0" aria-label="First-person dungeon view" aria-describedby="gameInstructions gameFocusStatus dungeonProgressStatus"></canvas>
+            <p id="gameInstructions" class="visually-hidden">Focus this dungeon, then use W A S D or the arrow keys to move. Press Space or Enter to interact.</p>
+            <p id="gameFocusStatus" class="visually-hidden" aria-live="polite"></p>
+            <p id="dungeonProgressStatus" class="dungeon-progress-status" hidden aria-live="polite"></p>
+            <p id="dungeonLockNotice" class="dungeon-lock-notice hidden" role="status">THIS CHAMBER IS LOCKED</p>
+            <!-- ---------------------------- -->
+
+            <!-- initial messages -->
+            <!-- ---------------------------- -->
+            <p id="arrivalMessage" class="arrival-message">
+                THE BEHOLDER OF IGOE AWAITS!
+            </p>
+
+            <p id="controlsHint" class="controls-hint">
+                WASD / ARROWS TO MOVE · SPACE / ENTER TO INTERACT
+            </p>
+            <!-- ---------------------------- -->
+
+            <!-- LIFE METER -->
+            <!-- ---------------------------- -->
+            <p id="hpMeter" class="hp-meter" aria-label="HP: 5 of 5">
+                <span class="hp-label">HP</span>
+                <span id="hpHearts" class="hp-hearts" aria-hidden="true"></span>
+            </p>
+            <!-- ---------------------------- -->
+
+            <!-- DEBUGGING -->
+            <!-- ---------------------------- -->
+            <!-- toggle button -->
+            <button id="debugToggle" class="debug-toggle hidden" type="button" aria-expanded="false" hidden>
+                DEBUG
+            </button>
+
+            <aside id="renderDebug" class="render-debug hidden" aria-label="Rendering experiments" hidden>
+                <p class="debug-title">BEHOLDER RENDER LAB</p>
+
+                <label class="debug-field">
+                    <span>INK</span>
+                    <select id="entityTint">
+                        <option value="original">WHITE / ORIGINAL</option>
+                        <option value="cyan">CYAN</option>
+                        <option value="magenta" selected>PINK</option>
+                    </select>
+                </label>
+
+                <label class="debug-field">
+                    <span>BLEND</span>
+                    <select id="entityBlend">
+                        <option value="source-over" selected>NORMAL</option>
+                        <option value="multiply">MULTIPLY</option>
+                        <option value="overlay">OVERLAY</option>
+                        <option value="soft-light">SOFT LIGHT</option>
+                        <option value="screen">SCREEN</option>
+                    </select>
+                </label>
+
+                <label class="debug-field">
+                    <span>OPACITY <output id="entityOpacityValue">75%</output></span>
+                    <input id="entityOpacity" type="range" min="0.25" max="1" step="0.01" value="0.75">
+                </label>
+
+                <label class="debug-field">
+                    <span>SHADOW <output id="shadowOpacityValue">22%</output></span>
+                    <input id="shadowOpacity" type="range" min="0" max="0.5" step="0.01" value="0.22">
+                </label>
+
+                <label class="debug-field">
+                    <span>CONSTRUCT PLACEMENT</span>
+                    <select id="partPlacementSelect">
+                        <option value="second-eye">OTHER EYE</option>
+                        <option value="nose">NOSE</option>
+                        <option value="body">BODY</option>
+                        <option value="legs">LEGS + FEET</option>
+                        <option value="hands">HANDS + ARMS</option>
+                    </select>
+                </label>
+
+                <button id="partPlacementButton" class="dither-toggle" type="button">
+                    PLACE CONSTRUCT
+                </button>
+                <p id="partPlacementStatus" class="debug-placement-status">X +48 / Y +35</p>
+
+                <label class="debug-field">
+                    <span>SELECTED SCALE <output id="partScaleValue">25%</output></span>
+                    <input id="partScale" type="range" min="0.25" max="2" step="0.05" value="0.25">
+                </label>
+
+                <label class="debug-field">
+                    <span>SELECTED X <output id="partOffsetXValue">+48PX</output></span>
+                    <input id="partOffsetX" type="range" min="-512" max="512" step="1" value="48">
+                </label>
+
+                <label class="debug-field">
+                    <span>SELECTED Y <output id="partOffsetYValue">+35PX</output></span>
+                    <input id="partOffsetY" type="range" min="-512" max="512" step="1" value="35">
+                </label>
+
+                <label class="debug-field">
+                    <span>LEG/FOOT OUTWARD EACH <output id="legSeparationValue">135PX</output></span>
+                    <input id="legSeparation" type="range" min="0" max="500" step="5" value="135">
+                </label>
+
+                <label class="debug-field">
+                    <span>HAND/ARM OUTWARD EACH <output id="handSeparationValue">245PX</output></span>
+                    <input id="handSeparation" type="range" min="0" max="500" step="5" value="245">
+                </label>
+
+                <label class="debug-field">
+                    <span>CONSTRUCT BLEND</span>
+                    <select id="constructBlend">
+                        <option value="source-over">NORMAL</option>
+                        <option value="screen" selected>SCREEN</option>
+                        <option value="lighten">LIGHTEN</option>
+                        <option value="overlay">OVERLAY</option>
+                        <option value="soft-light">SOFT LIGHT</option>
+                        <option value="multiply">MULTIPLY</option>
+                    </select>
+                </label>
+
+                <label class="debug-field">
+                    <span>CONSTRUCT OPACITY <output id="constructOpacityValue">75%</output></span>
+                    <input id="constructOpacity" type="range" min="0.1" max="1" step="0.01" value="0.75">
+                </label>
+
+                <label class="debug-field">
+                    <span>V-LINE <output id="wallLineWidthValue">2PX</output></span>
+                    <input id="wallLineWidth" type="range" min="1" max="8" step="1" value="2">
+                </label>
+
+                <label class="debug-field">
+                    <span>V-STABILITY <output id="wallStabilityValue">50%</output></span>
+                    <input id="wallStability" type="range" min="0.2" max="0.8" step="0.05" value="0.5">
+                </label>
+
+                <label class="debug-field">
+                    <span>TARGET Y (− UP) <output id="projectileTargetYValue">−70PX</output></span>
+                    <input id="projectileTargetY" type="range" min="-160" max="160" step="5" value="-70">
+                </label>
+
+                <label class="debug-field">
+                    <span>COPY GAP <output id="projectileTrailGapValue">70MS</output></span>
+                    <input id="projectileTrailGap" type="range" min="20" max="160" step="5" value="70">
+                </label>
+
+                <label class="debug-field">
+                    <span>REPEAT ROTATION <output id="projectileRotationStepValue">+12 DEG</output></span>
+                    <input id="projectileRotationStep" type="range" min="-15" max="15" step="1" value="12">
+                </label>
+
+                <label class="debug-field">
+                    <span>FADE WAIT <output id="projectileFadeWaitValue">50MS</output></span>
+                    <input id="projectileFadeWait" type="range" min="0" max="2000" step="50" value="50">
+                </label>
+
+                <label class="debug-field">
+                    <span>COPY FADE <output id="projectileTrailFadeValue">420MS</output></span>
+                    <input id="projectileTrailFade" type="range" min="100" max="1000" step="20" value="420">
+                </label>
+
+                <label class="debug-field">
+                    <span>CAST BLEND</span>
+                    <select id="projectileBlend">
+                        <option value="source-over">NORMAL</option>
+                        <option value="screen" selected>SCREEN</option>
+                        <option value="lighten">LIGHTEN</option>
+                        <option value="overlay">OVERLAY</option>
+                        <option value="soft-light">SOFT LIGHT</option>
+                    </select>
+                </label>
+
+                <button id="spellPreviewToggle" class="dither-toggle" type="button" aria-pressed="false">
+                    SPELL PREVIEW: OFF
+                </button>
+
+                <button id="ditherToggle" class="dither-toggle" type="button" aria-pressed="true">
+                    DITHER: CMYK DIFFUSION
+                </button>
+
+                <p class="debug-title debug-section-title">PORTAL</p>
+
+                <button id="portalPreviewToggle" class="dither-toggle" type="button" aria-pressed="false">
+                    PORTAL PREVIEW: OFF
+                </button>
+
+                <label class="debug-field">
+                    <span>PORTAL INK</span>
+                    <select id="portalColor">
+                        <option value="cyan">CYAN</option>
+                        <option value="magenta" selected>PINK</option>
+                        <option value="yellow">YELLOW</option>
+                    </select>
+                </label>
+
+                <label class="debug-field">
+                    <span>PORTAL BLEND</span>
+                    <select id="portalBlend">
+                        <option value="source-over" selected>NORMAL</option>
+                        <option value="screen">SCREEN</option>
+                        <option value="lighten">LIGHTEN</option>
+                        <option value="overlay">OVERLAY</option>
+                        <option value="soft-light">SOFT LIGHT</option>
+                        <option value="multiply">MULTIPLY</option>
+                    </select>
+                </label>
+
+                <label class="debug-field">
+                    <span>PORTAL OPACITY <output id="portalOpacityValue">62%</output></span>
+                    <input id="portalOpacity" type="range" min="0.1" max="1" step="0.01" value="0.62">
+                </label>
+
+                <button id="copyDebugSettings" class="dither-toggle" type="button">
+                    COPY DEBUG SETTINGS
+                </button>
+                <p id="copyDebugStatus" class="debug-placement-status" aria-live="polite"></p>
+
+                <p class="debug-help">CTRL/⌘ + ALT/OPTION + SHIFT + D</p>
+            </aside>
+
+            <button id="encounterPrompt" class="encounter-prompt hidden" type="button">
+                SPACE / ENTER · INTERACT
+            </button>
+
+            <!-- ---------------------------- -->
+            <div class="encounter-ui">
+                <section id="dialogue" class="dialogue hidden" aria-label="Dialogue">
+                    <p id="dialogueText" class="dialogue-text" aria-live="polite"></p>
+                    <button id="dialogueAction" class="dialogue-action hidden" type="button"></button>
+                </section>
+
+                <div id="partMenu" class="part-menu hidden" aria-label="Choose a body part"></div>
+            </div>
+            <!-- ---------------------------- -->
+
+            <!-- ---------------------------- -->
+            <p id="retaliationMessage" class="retaliation-message hidden" role="status"></p>
+            <!-- ---------------------------- -->
+
+            <!-- ---------------------------- -->
+            <div id="deathFade" class="death-fade" aria-hidden="true"></div>
+            <!-- ---------------------------- -->
+             
+            <section id="deathMessage" class="arrival-message death-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="deathMessageTitle">
+                <p id="deathMessageTitle">YOU WERE FATALLY INTERACTED WITH BY<br>THE BEHOLDER OF IGOE</p>
+                <div class="death-actions">
+                    <button id="deathRetry" type="button">RETRY</button>
+                    <button id="deathExit" type="button">EXIT</button>
+                </div>
+            </section>
+
+            <div id="debugState" class="visually-hidden" aria-hidden="true"></div>
+        </main>
+    </body>
+    <!-- --------------------------------------------------------------------------------- -->
+
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <!-- HEAD -->
+    <!-- ///////////////////////////////////// -->
+    <head>
+        <meta charset = "utf-8">
+        <meta name    = "viewport" content = "width=device-width, initial-scale=1.0">
+
+        <title> A.I. GAME DES 3090 </title>
+
+        <!-- CSS -->
+        <style>
+        /* --------------------------------------------- */
+        *
+        {
+
+        }
+
+        body
+        {
+
+        }
+
+        #game
+        {
+            top           : 50%;
+            left          : 50%;
+            transform     : translateX(-50%) translateY(-50%);
+            position      : fixed;
+        }
+        /* --------------------------------------------- */
+        </style>
+    </head>
+    <!-- ///////////////////////////////////// -->
+
+    <!-- BOD -->
+    <!-- ///////////////////////////////////// -->
+    <body>
+        <canvas id = "game" width ="1920" height = "1080"></canvas>
+
+        <!-- ///////////////////////////////////// -->
+        <script>
+            //vars
+            const canvas        = document.getElementById('game');
+            const c             = canvas.getContext('2d');
+            
+            //audio 
+            let ac;
+            let ab = {};
+
+            let   frame  = 0;
+            let   paused = false;
+            const speed  = 8;
+
+            const DEBUGGING = true; 
+            
+            class MODE
+            {
+                static startup   = 0;
+                static title     = 1;
+                static game      = 2;
+                static game_over = 3;
+                static minigame  = 4;
+            }
+
+            let gameMODE = MODE.startup;
+
+            /* UTILITY FUNCTIONS */ 
+            /*
+            quickly check overlap
+            
+            assumes two things have x, y, w, and h
+
+            returns a boolean n nn 
+            */
+            function overlapping(object_a, object_b)
+            {
+                if(
+                object_a.x + object_a.w >= object_b.x &&
+                object_a.x <= object_b.x + object_b.w &&
+                object_a.y + object_a.h >= object_b.y &&
+                object_a.y <= object_b.y + object_b.h
+                )
+                {
+                    return true;
+                }else
+                {
+                    return false;
+                }
+            }
+
+            //update all the positions and STUFF
+            //----------------------------------------------------->
+            function update()
+            {   
+                if(!paused)
+                {     
+                    if(gameMODE == MODE.startup)
+                    {
+                        
+                    }else if (gameMODE == MODE.title)
+                    {
+
+                    }else if (gameMODE == MODE.game)
+                    {
+
+                    }else if(gameMODE == MODE.game_over)
+                    {
+
+                    }
+                }
+            }
+            //----------------------------------------------------->
+
+            //draw everything
+            //----------------------------------------------------->
+            function draw()
+            {
+                //redraw bg
+                c.fillStyle = 'black';                
+                c.fillRect(0, 0, canvas.width, canvas.height);
+                
+
+                //lil overlay if we're paused
+                if(paused)
+                {                    
+                    c.fillStyle = "#FF00FF99";
+                    c.fillRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            //----------------------------------------------------->
+
+            load_audioFILE('added_points', 'audio/ADDEDPOINTS.mp3');
+
+            //recursive looo o o o o p
+            //----------------------------------------------------->
+            function loop()
+            {
+                if(frame % speed  == 0)
+                {
+                    update();
+                    draw();
+                }
+
+                //console.log(frame);
+                frame++;
+
+                //recurrr r r r dat
+                requestAnimationFrame(loop);
+            }
+            //----------------------------------------------------->
+
+            //start
+            requestAnimationFrame(loop);
+
+            //keyboard
+            //----------------------------------------------------->
+
+            /*
+            this was supposed to handle keyup
+            wanted to have it get faster on long press
+            felt kinda bad
+            */
+            document.addEventListener('keyup', (e)=>
+            {
+
+            });
+
+            //events to change head direction
+            document.addEventListener('keydown', (e)=>
+            {
+                //console.log(e.key);
+
+                if(e.key == 'ArrowLeft')
+                {
+                    
+                }
+
+                if(e.key == 'ArrowRight')
+                {
+                    
+                }
+
+                if(e.key == 'ArrowUp')
+                {
+                    
+                }
+
+                if(e.key == 'ArrowDown' && muncher.segments[0].direction != 'up')
+                {
+                    
+                }
+
+                //POWZE
+                if(e.key == ' ')
+                {
+                    paused = !paused;
+                    play_AUDIO('added_points');
+                }
+                
+            });
+
+            async function load_audioFILE(name, url)
+            {
+                try
+                {
+                    const response     = await fetch(url);
+                    const array_buffer = await response.arrayBuffer();
+                    if(!ac)
+                    {
+                        ac = new (window.AudioContext || window.webkitAudioContext)(); 
+                    }    
+
+                    ab[name] = await ac.decodeAudioData(array_buffer);
+                } catch (err)
+                {
+                    console.error(`can't fetch or decode audio --> ${err.message}`);
+                }
+            }
+
+            function play_AUDIO(name)
+            {
+                const buffer = ab[name];
+                if(!ab)
+                {
+                    console.error("audio buffer not yet loaded!");
+                    return
+                }
+
+                const source = ac.createBufferSource();
+                source.buffer = buffer;
+                source.connect(ac.destination);
+                source.start();
+            }
+
+        </script>
+        <!-- ///////////////////////////////////// -->
+        <!-- END OF SCRIPT -->
+    </body>
+</html>

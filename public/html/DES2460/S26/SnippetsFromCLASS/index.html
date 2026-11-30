@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+        <title>(DES2460) Code Relevant to Class Presentations from 02/19/2026</title>
+
+        <style>
+            /* font import stuff from google fonts */
+            /* --------------------------------------------------- */
+            .tomorrow-thin {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 100;
+            font-style: normal;
+            }
+
+            .tomorrow-extralight {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 200;
+            font-style: normal;
+            }
+
+            .tomorrow-light {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 300;
+            font-style: normal;
+            }
+
+            .tomorrow-regular {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 400;
+            font-style: normal;
+            }
+
+            .tomorrow-medium {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 500;
+            font-style: normal;
+            }
+
+            .tomorrow-semibold {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 600;
+            font-style: normal;
+            }
+
+            .tomorrow-bold 
+            {
+                font-family   : "Tomorrow", sans-serif;
+                font-weight   : 700;
+                font-style    : normal;
+                letter-spacing: 2px;
+            }
+
+            .tomorrow-extrabold {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 800;
+            font-style: normal;
+            }
+
+            .tomorrow-black {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 900;
+            font-style: normal;
+            }
+
+            .tomorrow-thin-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 100;
+            font-style: italic;
+            }
+
+            .tomorrow-extralight-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 200;
+            font-style: italic;
+            }
+
+            .tomorrow-light-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 300;
+            font-style: italic;
+            }
+
+            .tomorrow-regular-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 400;
+            font-style: italic;
+            }
+
+            .tomorrow-medium-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 500;
+            font-style: italic;
+            }
+
+            .tomorrow-semibold-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 600;
+            font-style: italic;
+            }
+
+            .tomorrow-bold-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 700;
+            font-style: italic;
+            }
+
+            .tomorrow-extrabold-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 800;
+            font-style: italic;
+            }
+
+            .tomorrow-black-italic {
+            font-family: "Tomorrow", sans-serif;
+            font-weight: 900;
+            font-style: italic;
+            }
+            /* --------------------------------------------------- */
+
+            /* STYLES for the WHOLE PAGE */
+            /* --------------------------------------------------- */
+            h1
+            {
+                text-transform: uppercase;
+            }
+
+            h1, h2, p
+            {
+                text-align: center;
+            }
+
+            button, .button
+            {
+                background-color: #000000;
+                color           : #FFFFFF;
+                border          : none;
+                padding         : 10px 40px;
+                text-transform  : uppercase;
+            }
+
+            .button
+            {
+                margin : 0;
+                padding: 0;
+            }
+            /* make the cursor a hand */
+            button:hover, .button:hover
+            {
+                background-color: #3300FF;
+                cursor          : pointer;
+            }
+
+            /* move the button a little when you press down */
+            button:active, .button:active
+            {
+                background-color: #9900FF;
+                transform       : translateY(5px) translateX(5px);
+            }
+
+            /* BUTTON CHANGES AUDIO section */
+            /* --------------------------------------------------- */
+            #button_changes_audio
+            {
+                display        : flex;
+                justify-content: center;
+                width          : 700px;
+                margin         : 0 auto;
+            }
+
+            #button_changes_audio button 
+            {
+                display       : flex;
+                flex-direction: column;
+            }
+            /* --------------------------------------------------- */
+
+            /* IMAGES AS BUTTONS section */
+            /* --------------------------------------------------- */
+            #images_as_buttons
+            {
+                display        : flex;
+                justify-content: center;
+                margin         : 0 auto;
+                flex-direction : column;
+                align-items    : center;
+
+            }
+
+            #img_button
+            {
+                width              : 400px;
+                height             : 400px;
+                background-image   : url('img/JOHNNY.gif');
+                background-size    : cover;                  
+                background-position: center;                 
+                background-repeat  : no-repeat;             
+                border             : none;
+                color              : white;
+            }
+
+            #images_as_buttons img
+            {
+                display: flex;
+                width  : 400px;
+            }
+            /* --------------------------------------------------- */
+
+            /* BUTTONS CHANGE AN IMAGE SECTION */
+            /* --------------------------------------------------- */
+            #button_change_img__01
+            {
+                display    : flex;
+                gap        : 20px;
+                align-items: center;
+                margin     : 0 auto;
+                width      : 700px;
+            }
+
+            .buttons
+            {
+                display       : flex;
+                flex-direction: column;
+                gap           : 10px;
+            }
+
+            .image 
+            {
+                display  : flex;
+                max-width: 400px;
+                height   : auto;
+            }
+            /* --------------------------------------------------- */
+
+        </style>
+    </head>
+    <body class = "tomorrow-semibold">
+        <h1> (DES2460) 
+            <br/>
+            Code relevant to Class Presentations<br/>
+            from 02/19/2026
+        </h1>
+        
+        <!-- BUTTONS THAT CHANGE AN IMAGE -->
+        <!-- /////////////////////////////////////////////////////////////// -->
+        <h2> Buttons that Change an Image </h2>
+
+        <section id = "button_change_img__01">
+
+            <div class = "buttons">
+                <button class = "tomorrow-bold" id = "button_01">JOHNNY</button>
+                <button class = "tomorrow-bold" id = "button_02">SUZIE</button>
+            </div>
+
+            <div class = "image">
+                <img id = "image_area" src = "img/JOHNNY.gif" alt = "this is where the images go">        
+            </div> 
+        </section> 
+        <!-- YOU NEED THE SCRIPT BELOW -->
+        <!--
+        make sure all the names of the ids of the buttons and images
+        in your HTML and javascript match exactly.
+        -->
+        <script>
+        // tell javascript which elements we want to effect by getting their ID's
+        const button_01 = document.getElementById("button_01");
+        const button_02 = document.getElementById("button_02");
+        const image = document.getElementById("image_area");
+        
+        //when you click button 01 make the image's src the picture of Johnny
+        button_01.addEventListener("click", () => 
+        {
+            image.src = "img/JOHNNY.gif";
+        });
+
+
+        //when you click button 02 make the image's src the picture of Suzie
+        button_02.addEventListener("click", () => 
+        {
+            image.src = "img/SUZIE.gif";
+        });
+
+        </script>
+        <!-- /////////////////////////////////////////////////////////////// -->
+        <section id = "images_as_buttons">
+            <h2> Images as Buttons </h2>
+            <p> here an image is getting applied the same styles 
+                we used for the other buttons.
+                <br/> The first one, is an image 
+                that has "hover" and "active" styling. 
+                
+                <br/>
+                The second is a button
+                that gets styled with an image. 
+            </p>
+            <a href = "http://professorbenjamin.biz" target = "_blank">
+                <img class = "button" src = "img/SUZIE.gif"> 
+            </a>
+
+            <a href = "http://professorbenjamin.biz" target = "_blank">
+                <button id = "img_button"> 
+                </button>
+            </a>
+        </section>
+        <!-- /////////////////////////////////////////////////////////////// -->
+
+        <!-- /////////////////////////////////////////////////////////////// -->
+        <h2> Audio Controls via Buttons </h2>
+        <p class = "tomorrow-medium"> (audio will be playing in the background of this page, when you click into it)</p>
+        <p class = "tomorrow-medium"> music is 星間性交 by t e l e p a t h テレパシー能力者</p>
+        <audio id = "audio" src = "audio/telepath.mp3" loop></audio>
+
+        <section id = "button_changes_audio">
+            <button class ="tomorrow-bold" id = "play_pause">Pause</button>  
+        </section>
+
+        <!-- the script below actually does stuff -->
+        <script>
+            /*
+            note above that we have an id of "audio" for the audio
+            and an id of "play_pause" for the button. 
+            The variables below reference those so if you want to adapt this
+            to a page of your own, you'd need to either give them the below
+            id's OR change the text in the quotation marks ("audio") and ("play_pause")
+            to be the id for your audio or button respectively.
+            */
+            // variable for audio (see tag above)
+            const audio      = document.getElementById("audio");
+            // play pause button
+            const play_pause = document.getElementById("play_pause");
+
+            //play audio when we click into the page in any meaningful way
+            document.body.addEventListener("click", () => 
+            {
+                audio.play().catch(() => {});
+            }, { once: true });
+
+            //when you click the button
+            //switch the text to reflect audio state
+            //and play or pause the audio
+            play_pause.addEventListener("click", ()=>
+            {
+                if(audio.paused)
+                {
+                    play_pause.textContent = "Pause";
+                    audio.play();
+                }else
+                {
+                    play_pause.textContent = "Play";
+                    audio.pause();
+                }
+
+            });
+        </script>
+        <!-- /////////////////////////////////////////////////////////////// -->
+
+    </body>
+</html>

@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="/var/www/html/professorbenjamin"
+DATA_DIR="/var/www/html/.professorbenjamin-data"
+FONT_DATA_DIR="$DATA_DIR/fonts"
+PRIVATE_FONT_FAMILIES=(ABC_Areal ABC_Areal_mono)
+DATABASE="$APP_DIR/prisma/dev.db"
+PERSISTENT_DATABASE="$DATA_DIR/dev.db"
+PIDFILE="$APP_DIR/app.pid"
+
+read -r oldrev newrev ref
+branch="${ref##refs/heads/}"
+if [ "$branch" != "master" ] && [ "$branch" != "main" ]; then
+  echo "Not deploying: branch '$branch' (only master/main are deployed)."
+  exit 0
+fi
+
+echo "[deploy] Preserving runtime database..."
+mkdir -p "$APP_DIR" "$DATA_DIR"
+if [ -f "$DATABASE" ] && [ ! -L "$DATABASE" ] && [ ! -e "$PERSISTENT_DATABASE" ]; then
+  cp -p "$DATABASE" "$PERSISTENT_DATABASE"
+fi
+
+echo "[deploy] Preserving separately installed fonts..."
+for family in "${PRIVATE_FONT_FAMILIES[@]}"; do
+  if [ -d "$APP_DIR/public/fonts/$family" ] && [ ! -d "$FONT_DATA_DIR/$family" ]; then
+    mkdir -p "$FONT_DATA_DIR/$family"
+    cp -a "$APP_DIR/public/fonts/$family/." "$FONT_DATA_DIR/$family/"
+  fi
+done
+
+echo "[deploy] Checking out $branch to $APP_DIR..."
+GIT_DIR="/opt/git/professorbenjamin.git" GIT_WORK_TREE="$APP_DIR" git checkout -f "$branch"
+
+for family in "${PRIVATE_FONT_FAMILIES[@]}"; do
+  if [ -d "$FONT_DATA_DIR/$family" ]; then
+    mkdir -p "$APP_DIR/public/fonts/$family"
+    cp -a "$FONT_DATA_DIR/$family/." "$APP_DIR/public/fonts/$family/"
+  else
+    echo "[deploy] Optional font family '$family' is not installed; using CSS fallbacks."
+  fi
+done
+
+mkdir -p "$APP_DIR/prisma"
+if [ ! -e "$PERSISTENT_DATABASE" ]; then
+  if [ -f "$DATABASE" ]; then
+    cp -p "$DATABASE" "$PERSISTENT_DATABASE"
+  else
+    echo "[deploy] Refusing to start without a persistent database."
+    exit 1
+  fi
+fi
+rm -f "$DATABASE"
+ln -s "$PERSISTENT_DATABASE" "$DATABASE"
+
+cd "$APP_DIR"
+
+echo "[deploy] Installing dependencies..."
+npm ci --no-audit --no-fund || npm install
+
+echo "[deploy] Applying database migrations..."
+npx prisma migrate deploy
+
+echo "[deploy] Building app..."
+NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=1024" \
+  npm run build -- --webpack
+
+stop_pid() {
+  local pid="$1"
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "[deploy] Stopping PID $pid..."
+    kill "$pid" 2>/dev/null || true
+    for _ in {1..10}; do
+      sleep 0.3
+      kill -0 "$pid" 2>/dev/null || return 0
+    done
+    kill -9 "$pid" 2>/dev/null || true
+  fi
+}
+
+if [ -f "$PIDFILE" ]; then
+  pid="$(cat "$PIDFILE" || true)"
+  if [ -n "${pid:-}" ] && [[ "$pid" =~ ^[0-9]+$ ]]; then
+    stop_pid "$pid"
+  fi
+  rm -f "$PIDFILE"
+fi
+
+pkill -f "node .*next start" 2>/dev/null || true
+pkill -f "npm run start" 2>/dev/null || true
+
+echo "[deploy] Restarting service..."
+sudo systemctl restart professorbenjamin
+
+echo "[deploy] Done at $newrev."

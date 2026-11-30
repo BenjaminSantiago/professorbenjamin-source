@@ -1,0 +1,1 @@
+ALTER TABLE "Student" ADD COLUMN "isTestStudent" BOOLEAN NOT NULL DEFAULT false;

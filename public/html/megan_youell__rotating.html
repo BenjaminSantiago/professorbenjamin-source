@@ -1,0 +1,107 @@
+<html>
+    <head>
+        <style>
+            /* this would be in your CSS file */
+            #rotating_thing
+            {
+                width: 500px;
+                height: 300px;
+                background-color: pink;
+
+                /* 
+                this says: 
+
+                play the animation "rotating_loop", make it take .5 seconds
+                make it loop forever, and make it jump between the first 
+                and last steps
+                
+                jump-both 
+                will cause the steps to snap to either keyframe (below)
+                */
+                animation: rotating_loop .5s infinite steps(2, jump-both);
+            }
+
+            #rotating_thing_2
+            {
+                animation: rotating_loop_2 5s infinite steps(2);
+            }
+
+            @keyframes rotating_loop 
+            {
+               0%
+                {
+                    transform: rotate(-20deg);
+                }
+
+                100%
+                {
+                    transform: rotate(20deg);
+                }
+            }
+
+           @keyframes rotating_loop_2
+            {
+               0%
+                {
+                    transform: rotate(10deg);
+                }
+
+                100%
+                {
+                    transform: rotate(0deg);
+                }
+            }
+
+            #other_font
+            {
+                font-family: "Verdana";
+                color: #0000FF;
+
+                /* 
+                you may need to put this to "defeat"
+                the default bolding for HTML elements like H1
+                */ 
+                font-weight: normal;
+            }
+
+            h1
+            {
+                font-weight: normal;
+            }
+            
+        </style>
+    </head>
+    <body>
+        <!--
+        for styling text with multiple fonts within a block of text, 
+        you'd use a span because it is an  "inline element" this just 
+        means it will not interrupt the "flow" of the text. 
+
+        If you change the span below to a div, you'll see that it will
+        cause a return, and be placed on a new line. 
+        -->
+        <h1> HELLO <span id = "other_font">WORLD</span></h1>
+        <audio id = "sound" src = "https://professorbenjamin.biz/html/DES2460/S26/SnippetsFromCLASS/audio/telepath.mp3"></audio> 
+        <div id = "rotating_thing">
+            <!--<img id ="rotating_thing" alt = "flowers and a piece of paper">-->
+        </div>
+    <script>
+    //THIS IS JAVASCRIPT 
+    //---------------------------------------------
+    /*
+    the elements in quotes link to the id's above.
+
+    "sound" is our sound file
+    and "rotating_thing" is what we want to interact with
+    */
+    const sound = document.getElementById("sound");
+    const clickable_thing = document.getElementById("rotating_thing");
+        
+    clickable_thing.addEventListener("mouseover", () => 
+    {
+        sound.play();
+    });
+    //---------------------------------------------
+    </script>
+    </body>
+</html>

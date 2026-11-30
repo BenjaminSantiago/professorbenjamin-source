@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHARACTER SELECT</title>
+<link rel="stylesheet" href="select.css">
+</head>
+
+</div>
+
+</body>
+
+<a href="intro.html">
+    <!-- ID IS WHAT JAVASCRIPT READS -->
+    <div id = "placeholder" class="option placeholder">
+        <img src="img/box.png" class="arrow">
+    </div>
+</a>
+
+<a href="umbra.html">
+    <!-- ID IS WHAT JAVASCRIPT READS -->
+    <div id = "placeholder2" class="option placeholder2">
+        <img src="img/box.png" class="arrow">
+    </div>
+</a>
+<div>
+
+    <img id = "image_area" src="img/Intro_to_Earl.png" alt="earlinfo">
+
+    <script>
+const button_01 = document.getElementById("placeholder");
+const button_02 = document.getElementById("placeholder2");
+const image = document.getElementById("image_area");
+
+
+button_01.addEventListener("mouseover", () => 
+{
+    image.src = "img/Intro_to_Earl.png";
+});
+
+button_02.addEventListener("mouseover", () => 
+{
+    image.src = "img/umbra.png";
+});
+
+</script>
+
+</div>
+
+
+</html>

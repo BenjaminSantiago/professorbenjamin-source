@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <title>OBS Overlay test for DIEGO</title>
+        <style>
+        html, body 
+        {
+            margin     : 0;
+            padding    : 0;
+
+            /* we need this in order to make it appear transparent in OBS*/
+            background : transparent;
+
+            /* hide scrollbars */
+            overflow   : hidden;
+            font-family: monospace;
+        }
+
+        /* bottom-left frame */
+        .line 
+        {
+            position        : absolute;
+            bottom          : 30px;
+            left            : 30px;
+            width           : 260px;
+            height          : 10px;
+            background      : #0000FF;
+            transform-origin: left;
+            animation       : growLine 1.2s ease forwards;
+            opacity         : 0.9;
+        }
+
+        .hud 
+        {
+            position      : absolute;
+            bottom        : 60px;
+            left          : 40px;
+            color         : #0000FF;
+            letter-spacing: 2px;
+            opacity       : 0;
+            animation     : fadeIn 1.5s ease forwards;
+            text-shadow   : 0 0 12px rgba(255,255,255,0.18);
+        }
+
+        .label 
+        {
+            font-size: 14px;
+            opacity  : 0.85;
+        }
+
+        .score 
+        {
+            margin-top : 6px;
+            font-size  : 44px;
+            line-height: 1;
+            font-weight: 700;
+        }
+
+        .hint
+        {
+            margin-top    : 10px;
+            font-size     : 12px;
+            opacity       : 0.55;
+            letter-spacing: 1px;
+        }
+
+        /* tiny pulse on change */
+        .bump {
+            animation: bump 160ms ease-out;
+        }
+
+        @keyframes bump 
+        {
+            0%   { transform: translateZ(0) scale(1); }
+            60%  { transform: translateZ(0) scale(1.06); }
+            100% { transform: translateZ(0) scale(1); }
+        }
+
+        @keyframes growLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+        </style>
+    </head>
+
+    <body>
+        <div class="line"></div>
+
+        <div class="hud">
+            <div class="label">SCORE</div>
+            <div id="score" class="score">0</div>
+            <div class="hint">K = +1 &nbsp;|&nbsp; J = -1 &nbsp;|&nbsp; R = reset</div>
+        </div>
+
+        <script>
+        //element on page with the score. 
+        const scoreEl = document.getElementById("score");
+
+        // Load saved score (from browser)
+        let score = Number(localStorage.getItem("obs_score") ?? "0");
+        if (!Number.isFinite(score)) score = 0;
+        scoreEl.textContent = String(scsore);
+
+        //function that actually changes score
+        function setScore(next) 
+        {
+            score = Math.max(0, next); // clamp at 0
+            scoreEl.textContent = String(score);
+            localStorage.setItem("obs_score", String(score));
+
+            // little bump animation
+            scoreEl.classList.remove("bump");
+            void scoreEl.offsetWidth; // reflow to restart animation
+            scoreEl.classList.add("bump");
+        }
+
+        window.addEventListener("keydown", (e) => 
+        {
+            const tag = (document.activeElement?.tagName || "").toLowerCase();
+            if (tag === "input" || tag === "textarea") return;
+
+            const key = e.key.toLowerCase();
+
+            // actually change the score when you press j or k
+            // reset back to 0 if r is pressed
+            if (key === "k") setScore(score + 1);
+            if (key === "j") setScore(score - 1);
+            if (key === "r") setScore(0);
+        });
+        </script>
+    </body>
+</html>

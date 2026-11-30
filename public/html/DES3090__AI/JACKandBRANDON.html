@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang = "en">
+
+<head>
+    <meta charset = "utf-8">
+    <title>PERIL</title>
+
+    <style>
+    /*-------------------------------------------------------*/
+    body
+    {
+        margin  : 0;
+        overflow: hidden;
+    }
+    /*-------------------------------------------------------*/
+    </style>
+</head>
+
+<body>
+    <canvas id = "the_canvas"></canvas>
+
+    <!-- CLASSES -->
+    <script type = "text/javascript" src = "js/JACKandBRANDON/CLASS__mode.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/CLASS__card.js"></script>
+
+    <!-- FUNCTIONS -->
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__draw.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__ears.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__cardSTUFF.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__audio.js"></script>
+    <script type = "text/javascript" src = "js/JACKandBRANDON/FUNC__setup.js"></script>
+
+    <!-- MAIN CODE -->
+    <script>
+    /* 
+    TO DO
+    -------------------------------------------------
+    * fix cards w/o alpha channel 
+        * ace of spades
+    * add AI 
+    * fix order of gameplay
+        * add double down / p1/p2 
+             (I think this is in p2 playing)
+             assume going back and forth
+        * decide winner / push / or SUDDEN DEATH
+    * game board
+        * bg graphic is fucked? 
+        * white outlines for cards
+        * text on screen
+    * add new assets
+        * betting/score meter
+        * new text
+        * devil speech bubbles (at the right time)
+    * add sfx
+    * add controls for audio aat least mute (with m?)
+    * add devil hands (dealing)
+        * get hands to throw sequentially
+        * try to have an array of cards, 
+            and call them in sequence?
+        * add a curve/english to the path
+
+    * resize cursors properly (not weird multiplication)
+        * ideally get actual sizes onload();
+    
+    * add speech bubbles to reflect game state
+    * is there a way to get all the global definitions out of the global declarations?
+    */
+    //vars and initial declarationsd
+    //-------------------------------------------------------
+    const canvas               = document.getElementById("the_canvas");
+    const c                    = canvas.getContext("2d");
+
+    let   gameMODE             = MODE.title;
+    let   gameSTATE            = STATE.p1__betting;
+    let   card_w               = 400;
+    let   card_h               = 600;
+    let   deck                 = [];
+    let   deck_img             = [];
+
+    const card_back            = new Image();
+    const bg                   = new Image();
+    const bg__texture          = new Image();
+    const chip_bot             = new Image();
+    const chip                 = new Image();
+    const cursor               = new Image();
+    const hitandstand          = new Image();
+    const doubleDOWN__red      = new Image();
+    const doubleDOWN__white    = new Image();
+    const HAND__L__rest        = new Image();
+    const HAND__R__rest        = new Image();
+    const title_screen_bg      = new Image();
+
+    const rot_divider          = 2;
+    const move_divider         = 4;
+    const current_player       = 1;
+
+    const cardLOC__p1__x       = [255 + 95, 455 + 95, 655 + 95, 455 + 95];
+    const cardLOC__p1__y       = [122, 122, 122, 418];
+    const cardLOC__p2__x       = [1015 + 95, 1215 + 95, 1415 + 95, 1215 + 95];
+    const cardLOC__p2__y       = [122, 122, 122, 422];
+
+    const cursorLOC__p01__x    = 320;
+    const cursorLOC__p01__y    = -5;
+    const cursorLOC__p02__x    = 1070;
+    const cursorLOC__p02__y    = -5;
+    const cursorLOC__menu01__x = 0;
+    const cursorLOC__menu01__y = 380;
+    const cursorLOC__menu02__x = 0;
+    const cursorLOC__menu02__y = 450;
+    let   cursor__LOC__curr__x = cursorLOC__menu01__x;
+    let   cursor__LOC__curr__y = cursorLOC__menu01__y;
+    const cursorLOC__title     = [[[400,203], [400, 280]], [[400, 565],[400, 635], [400, 715]], [[400, 860]]]
+    let   title__cOPTION       = 0; //<-- the first dimension (from above array)
+    let   title__cITEM         = 0; //<--the inner dimension (from above array)
+    const cursorLOC__menu03__x = 0;
+    const cursorLOC__menu03__y = 525;
+    let   player_1__bet        = 2;
+    let   player_2__bet        = 2;
+    let   PLAYER__current      = 1;
+    let   player_1__stack      = 10;
+    let   player_2__stack      = 10;
+    const chipLOC__p01__x      = 200;
+    const chipLOC__p01__y      = 750;
+    const chipLOC__p02__x      = 1450;
+    const chipLOC__p02__y      = 750;
+    const chip__h              = 12;
+    let   p1__hand             = [];
+    let   p2__hand             = [];
+    let   p1__hand__value      = 0;
+    let   p2__hand__value      = 0;
+    const dd__int__max         = 5;
+    let   dd__int__curr        = 0;
+    let   dd__white            = true;
+    let   diag__x              = 0;
+    let   diag__y              = 0;
+    let ac; //<-- audio context
+    let ab = {}; //<-- audio buffer
+    //-------------------------------------------------------
+    
+    //paths for images
+    card_back.src         = "img/JACKandBRANDON/BackofDeck.png";
+    bg.src                = "img/JACKandBRANDON/bg__table.png";
+    bg__texture.src       = "img/JACKandBRANDON/bg__texture.png";
+    cursor.src            = "img/JACKandBRANDON/cursor.png";
+    chip_bot.src          = "img/JACKandBRANDON/chips/bottomchip.png";
+    chip.src              = "img/JACKandBRANDON/chips/onechip.png";
+    hitandstand.src       = "img/JACKandBRANDON/hitandstand.png";
+    doubleDOWN__red.src   = "img/JACKandBRANDON/doubleDOWN/doubledownred.png";
+    doubleDOWN__white.src = "img/JACKandBRANDON/doubleDOWN/doubledownwhite.png";
+    HAND__L__rest.src     = 'img/JACKandBRANDON/peril_resting_left_hand.png';
+    HAND__R__rest.src     = 'img/JACKandBRANDON/peril_resting_right_hand.png';
+    title_screen_bg.src   = 'img/JACKandBRANDON/titlescreen.png';
+
+    let pat;
+
+    //START
+    //-------------------------------------------------------
+    shuffle(deck);
+    setup();
+    initial_locations();    
+    EARS();
+    draw();
+
+    </script>
+</body>
+</html>
+
+

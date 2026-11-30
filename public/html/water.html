@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Class is a pool</title>
+    <style>
+        @font-face
+        {
+            font-family : 'Principles Terminal';
+            src         : url('/fonts/Web437_IBM_VGA_8x16.woff') format('woff');
+            font-weight : 400;
+            font-style  : normal;
+            font-display: swap;
+        }
+
+        @font-face
+        {
+            font-family : 'Principles Iosevka';
+            src         : url('/fonts/Iosevka/IosevkaTerm-Extended.woff2') format('woff2');
+            font-weight : 400;
+            font-style  : normal;
+            font-display: swap;
+        }
+
+        :root
+        {
+            --background: #000000;
+            --color-01  : #00ffff;
+            --mono-font : 'Principles Terminal', monospace;
+        }
+
+        html,
+        body
+        {
+            width     : 100%;
+            height    : 100%;
+            margin    : 0;
+            overflow  : hidden;
+            background: var(--background);
+        }
+
+        body,
+        main
+        {
+            display    : grid;
+            place-items: center;
+        }
+
+        main
+        {
+            width   : 100%;
+            height  : 100%;
+            overflow: hidden;
+        }
+
+        .ascii
+        {
+            margin             : 0;
+            font-family        : var(--mono-font);
+            font-size          : 12px;
+            font-weight        : 400;
+            line-height        : 1;
+            letter-spacing     : 0;
+            font-kerning       : none;
+            font-variant-ligatures: none;
+            text-rendering     : geometricPrecision;
+            white-space        : pre;
+            color              : var(--color-01);
+            user-select        : none;
+        }
+
+        @media (prefers-reduced-motion: reduce)
+        {
+            .ascii { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <pre
+            id="ascii"
+            class="ascii"
+            role="img"
+            aria-label="Animated water surrounding the words Class is a pool"
+        ></pre>
+    </main>
+
+    <script>
+        const THEME_MESSAGE = 'professorbenjamin:theme'
+        const TEXT = 'CLASS IS A POOL'
+        const GLYPH_HEIGHT = 8
+        const GLYPH_GAP = 2
+        const characters = [' ', '░', '▒', '▓', '█']
+        const output = document.querySelector('#ascii')
+        const reduced_motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+        const letters = {
+            ' ': ['    ', '    ', '    ', '    ', '    ', '    ', '    ', '    '],
+            A: ['######  ', '#    ## ', '#     ##', '#      #', '########', '#      #', '#      #', '#      #'],
+            C: [' ###### ', '##     #', '##     #', '##      ', '##      ', '##     #', '##     #', ' ###### '],
+            I: ['########', '   ##   ', '   ##   ', '   ##   ', '   ##   ', '   ##   ', '   ##   ', '########'],
+            L: ['##      ', '##      ', '##      ', '##      ', '##      ', '##      ', '##      ', '########'],
+            O: ['  ##### ', '##     #', '##     #', '##     #', '##     #', '##     #', '##     #', '  ##### '],
+            P: ['####### ', '##     #', '##     #', '####### ', '##      ', '##      ', '##      ', '##      '],
+            S: [' ###### ', '##     #', '##      ', '####### ', '      ##', '#      #', '#     ##', '####### '],
+        }
+        const glyphs = [...TEXT].map(character => letters[character] || letters[' '])
+        const text_width = glyphs.reduce((sum, glyph) => sum + glyph[0].length, 0) +
+            (GLYPH_GAP * (glyphs.length - 1))
+        let columns = 1
+        let rows = 1
+        let text_mask = [[]]
+        let time = 0
+        let previous_frame = 0
+
+        function build__TEXTmask()
+        {
+            const mask = Array.from({ length: rows }, () => Array(columns).fill(false))
+            const start_y = Math.max(0, Math.floor((rows - GLYPH_HEIGHT) / 2))
+            let cursor_x = Math.max(0, Math.floor((columns - text_width) / 2))
+
+            glyphs.forEach(glyph =>
+            {
+                const glyph_width = glyph[0].length
+
+                for(let y = 0; y < GLYPH_HEIGHT; y += 1)
+                {
+                    for(let x = 0; x < glyph_width; x += 1)
+                    {
+                        if(glyph[y][x] !== ' ') mask[start_y + y][cursor_x + x] = true
+                    }
+                }
+
+                cursor_x += glyph_width + GLYPH_GAP
+            })
+
+            return mask
+        }
+
+        function fraction(value)
+        {
+            return value - Math.floor(value)
+        }
+
+        function hash(x, y)
+        {
+            return fraction(Math.sin((x * 127.1) + (y * 311.7)) * 43758.5453)
+        }
+
+        function smoothstep(value)
+        {
+            return value * value * (3 - (2 * value))
+        }
+
+        function noise(x, y)
+        {
+            const integer_x = Math.floor(x)
+            const integer_y = Math.floor(y)
+            const fraction_x = x - integer_x
+            const fraction_y = y - integer_y
+            const top_left = hash(integer_x, integer_y)
+            const top_right = hash(integer_x + 1, integer_y)
+            const bottom_left = hash(integer_x, integer_y + 1)
+            const bottom_right = hash(integer_x + 1, integer_y + 1)
+            const horizontal = smoothstep(fraction_x)
+            const vertical = smoothstep(fraction_y)
+
+            return (top_left * (1 - horizontal) * (1 - vertical)) +
+                (top_right * horizontal * (1 - vertical)) +
+                (bottom_left * (1 - horizontal) * vertical) +
+                (bottom_right * horizontal * vertical)
+        }
+
+        function resize__TYPE()
+        {
+            const measure = document.createElement('canvas').getContext('2d')
+            measure.font = `100px ${getComputedStyle(output).fontFamily}`
+            const metrics = characters.slice(1).map(character => measure.measureText(character))
+            const maximum_advance = Math.max(...metrics.map(metric => metric.width))
+            const maximum_left = Math.max(...metrics.map(metric => metric.actualBoundingBoxLeft || 0))
+            const maximum_right = Math.max(...metrics.map(metric => metric.actualBoundingBoxRight || metric.width))
+            const maximum_ascent = Math.max(...metrics.map(metric => metric.actualBoundingBoxAscent || 100))
+            const maximum_descent = Math.max(...metrics.map(metric => metric.actualBoundingBoxDescent || 0))
+            const cell_width_ratio = Math.max(maximum_advance, maximum_left + maximum_right) / 100
+            const line_height_ratio = Math.max(1, (maximum_ascent + maximum_descent) / 100)
+            const phrase_fit_size = window.innerWidth / ((text_width + 4) * cell_width_ratio)
+            const height_fit_size = window.innerHeight / ((GLYPH_HEIGHT + 4) * line_height_ratio)
+            const font_size = Math.max(5, Math.floor(Math.min(phrase_fit_size, height_fit_size)))
+            const ink_width = ((maximum_left + maximum_right) / 100) * font_size
+            const advance_width = (maximum_advance / 100) * font_size
+            const cell_width = Math.ceil(Math.max(advance_width, ink_width))
+            const letter_spacing = cell_width - advance_width
+            const line_height = Math.ceil(line_height_ratio * font_size)
+
+            output.style.fontSize = `${font_size}px`
+            output.style.letterSpacing = `${letter_spacing}px`
+            output.style.lineHeight = `${line_height}px`
+            columns = Math.max(text_width + 4, Math.ceil(window.innerWidth / cell_width) + 1)
+            rows = Math.max(GLYPH_HEIGHT + 4, Math.ceil(window.innerHeight / line_height) + 1)
+            text_mask = build__TEXTmask()
+        }
+
+        function render(now = 0)
+        {
+            if(reduced_motion.matches && now - previous_frame < 500)
+            {
+                window.requestAnimationFrame(render)
+                return
+            }
+
+            const elapsed = previous_frame === 0 ? 0 : Math.min(0.1, (now - previous_frame) / 1000)
+            previous_frame = now
+            time += elapsed * (reduced_motion.matches ? 0.18 : 0.75)
+            let frame = ''
+
+            for(let y = 0; y < rows; y += 1)
+            {
+                for(let x = 0; x < columns; x += 1)
+                {
+                    const ripple_y = y + Math.round(Math.sin((x * 0.11) - (time * 1.4)) * 0.7)
+
+                    if(text_mask[ripple_y]?.[x])
+                    {
+                        frame += ' '
+                        continue
+                    }
+
+                    const horizontal_flow =
+                        (Math.sin((y * 0.28) - (time * 1.7)) * 2.2) +
+                        (Math.sin((y * 0.09) + (time * 0.7)) * 3.8)
+                    const noise_x = (x + horizontal_flow) * 0.16
+                    const noise_y = (y * 0.2) - (time * 0.9)
+                    const crest = 0.5 + (0.5 * Math.sin(
+                        (x * 0.1) - (time * 2) + (Math.sin(y * 0.24) * 1.2)
+                    ))
+                    const density =
+                        (0.5 * noise(noise_x, noise_y)) +
+                        (0.3 * noise((noise_x * 0.55) - (time * 0.2), noise_y * 0.55)) +
+                        (0.2 * crest)
+                    const index = Math.max(0, Math.min(
+                        characters.length - 1,
+                        Math.floor(density * characters.length)
+                    ))
+                    frame += characters[index]
+                }
+
+                frame += '\n'
+            }
+
+            output.textContent = frame
+            window.requestAnimationFrame(render)
+        }
+
+        function apply__THEME(theme)
+        {
+            const root = document.documentElement
+            const colors = Array.isArray(theme.colors) ? theme.colors : []
+            root.style.setProperty('--background', theme.background || '#000000')
+            root.style.setProperty('--color-01', colors[0] || theme.foreground || '#00ffff')
+            root.style.setProperty(
+                '--mono-font',
+                theme.font === 'terminal'
+                    ? "'Principles Terminal', monospace"
+                    : "'Principles Iosevka', monospace"
+            )
+            document.fonts.ready.then(resize__TYPE)
+        }
+
+        window.addEventListener('message', event =>
+        {
+            if(event.origin !== window.location.origin) return
+            if(event.data?.type !== THEME_MESSAGE || !event.data.theme) return
+            apply__THEME(event.data.theme)
+        })
+        window.addEventListener('resize', resize__TYPE)
+        document.fonts.ready.then(resize__TYPE)
+        window.requestAnimationFrame(render)
+    </script>
+</body>
+</html>

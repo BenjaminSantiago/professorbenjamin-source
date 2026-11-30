@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <head>
+        <meta charset = "utf-8">
+        <meta name = "viewport" content = "width=device-width, initial-scale=1.0">
+
+        <title> * CSS CENTERING EXAMPLE * </title>
+        <style>
+            /* properties common to both */
+            #container_1, #container_2, #container_3
+            {
+                height          : 600px;
+                width           : 600px;
+                margin          : 20px auto;
+                background-color: #FF00FF;
+                position        : relative;
+            }
+
+            p
+            {
+                background-color: #00FF00;
+                padding         : 20px;
+                width           : max-content;
+                height          : fit-content;
+                text-align      : center;
+            }
+
+            /* using a flex box */
+            #container_1
+            {
+
+                display         : flex;
+                align-items     : center;   /* vertical */
+                justify-content : center;   /* horizontal */
+            }
+
+            /* just usin' margins */
+            #container_2 p
+            {
+                margin    : auto; /* <-- this centers */
+
+                /* this overrides wherever it is automatically positioned */
+                position  : absolute;
+                top       : 0;
+                bottom    : 0;
+                left      : 0;
+                right     : 0;
+            }
+
+            /* using transform/translate + position */
+            #container_3 p
+            {
+                position : absolute;
+                top      : 50%;
+                left     : 50%;
+                transform: translate(-50%, -50%);
+            }
+        </style>
+
+    </head>
+
+    <body>
+        <!-- example 1 flex box -->
+        <div id = "container_1">
+            <p>TEXT THAT IS VERTICALLY CENTERED!</p>
+        </div>
+
+        <!-- example 2 margin -->
+        <div id = "container_2">
+            <p> TEXT THAT IS VERTICALLY CENTERED!</p>
+        </div>
+
+        <!-- example 3 translation -->
+         <div id = "container_3">
+            <p> TEXT THAT IS VERTICALLY CENTERED!</p>
+         </div>
+    </body>
+</html>

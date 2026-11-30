@@ -1,0 +1,2254 @@
+.admin-page
+{
+  width     : min(100%, 1500px);
+  max-width : none;
+  min-width : 0;
+  margin    : 0 auto;
+  padding   : 0;
+  overflow-x: clip;
+}
+
+.admin-page input,
+.admin-page select,
+.admin-page textarea,
+.admin-page button,
+.admin-page input[type="file"]::file-selector-button
+{
+  min-width       : 0;
+  border-radius   : 0;
+  font            : inherit;
+  background-color: var(--bg);
+  color           : var(--color__01);
+}
+
+.admin-page input,
+.admin-page select,
+.admin-page textarea
+{
+  width  : 100%;
+  margin : 0;
+  padding: 10px 12px;
+  border : 1px solid var(--color__02);
+}
+
+.admin-page textarea
+{
+  display   : block;
+  min-height: 110px;
+  resize    : vertical;
+}
+
+.admin-page input::placeholder,
+.admin-page textarea::placeholder
+{
+  color  : var(--fg);
+  opacity: 0.72;
+}
+
+.admin-page button,
+.admin-page input[type="file"]::file-selector-button
+{
+  margin          : 0;
+  padding         : 11px 14px;
+  border          : 1px solid var(--color__02);
+  background-color: var(--color__02);
+  color           : var(--bg);
+  transform       : none;
+  translate       : none;
+}
+
+.admin-page button:hover,
+.admin-page button:focus-visible,
+.admin-page button:active,
+.admin-page input[type="file"]::file-selector-button:hover,
+.admin-page input[type="file"]::file-selector-button:active
+{
+  background-color: var(--color__03);
+  color           : var(--bg);
+  transform       : none;
+  translate       : none;
+}
+
+.admin-page button:disabled
+{
+  cursor : not-allowed;
+  opacity: 0.5;
+}
+
+.admin-page option:checked
+{
+  background: var(--color__01);
+  color     : var(--bg);
+}
+
+.admin-page table
+{
+  width          : 100%;
+  margin         : 0;
+  border         : 1px solid var(--color__02);
+  border-collapse: collapse;
+  table-layout   : auto;
+  font-weight    : normal;
+  color          : var(--fg);
+}
+
+.admin-page th,
+.admin-page td
+{
+  min-width     : 0;
+  padding       : 10px 12px;
+  border        : 1px solid var(--color__02);
+  overflow-wrap : anywhere;
+  vertical-align: top;
+  text-align    : left;
+}
+
+.admin-page th
+{
+  font-weight     : normal;
+  background-color: var(--color__01);
+  color           : var(--bg);
+  text-transform  : uppercase;
+}
+
+.teacher-admin-nav
+{
+  position             : sticky;
+  top                  : 0;
+  z-index              : 90;
+  display              : grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  margin-bottom        : 24px;
+  padding              : 1px;
+  background-color     : var(--color__02);
+}
+
+.teacher-admin-nav-panel
+{
+  display              : grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap                  : 1px;
+}
+
+.teacher-admin-nav-panel[hidden]
+{
+  display: none;
+}
+
+.teacher-admin-nav.is-collapsed
+{
+  width: 50px;
+  height: 26px;
+}
+
+.teacher-admin-nav-links
+{
+  display: contents;
+}
+
+.admin-form-span
+{
+  grid-column: 1 / -1;
+}
+
+.dungeon-switch-grid
+{
+  display              : grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap                  : 1px;
+  padding              : 1px;
+  background           : var(--color__02);
+}
+
+.dungeon-switch-grid button
+{
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items          : center;
+  gap                  : 12px;
+  min-height           : 56px;
+  border               : 0;
+  background           : var(--bg);
+  color                : var(--color__01);
+  text-align           : left;
+}
+
+.dungeon-switch-grid button[aria-pressed="true"]
+{
+  background: var(--color__01);
+  color     : var(--bg);
+}
+
+.dungeon-admin-grid
+{
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.admin-page td.dungeon-toggle-cell
+{
+  padding: 0;
+}
+
+.dungeon-toggle-cell button
+{
+  width     : 100%;
+  min-height: 48px;
+  border    : 0;
+}
+
+.dungeon-toggle-cell button[aria-pressed="true"]
+{
+  color     : var(--bg);
+  background: var(--color__01);
+}
+
+.teacher-admin-nav a,
+.teacher-admin-nav button
+{
+  display         : grid;
+  place-items     : center;
+  min-height      : 48px;
+  margin          : 0;
+  padding         : 10px 12px;
+  border          : 0;
+  background-color: var(--bg);
+  color           : var(--color__01);
+  text-align      : center;
+  text-decoration : none;
+  transform       : none;
+  translate       : none;
+}
+
+.teacher-admin-nav a[aria-current="page"]
+{
+  background-color: var(--color__01);
+  color           : var(--bg);
+}
+
+.teacher-admin-nav a:hover,
+.teacher-admin-nav a:focus-visible,
+.teacher-admin-nav a:active,
+.teacher-admin-nav button:hover,
+.teacher-admin-nav button:focus-visible,
+.teacher-admin-nav button:active
+{
+  background-color: var(--color__03);
+  color           : var(--bg);
+  transform       : none;
+  translate       : none;
+}
+
+.teacher-admin-nav a:focus-visible,
+.teacher-admin-nav button:focus-visible
+{
+  outline       : 2px solid var(--color__02);
+  outline-offset: -3px;
+}
+
+.teacher-admin-nav .teacher-admin-nav-collapse
+{
+  width: 48px;
+  min-width: 0;
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+  padding: 0;
+  border-right: 1px solid var(--color__02);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.teacher-admin-nav.is-collapsed .teacher-admin-nav-collapse
+{
+  height: 24px;
+  border-right: 0;
+}
+
+.teacher-admin-header
+{
+  margin-bottom: 24px;
+  border       : 1px solid var(--color__02);
+}
+
+.class-offerings-header,
+.class-offerings-actions,
+.teacher-dialog-header,
+.teacher-dialog-actions,
+.roster-import-actions
+{
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.class-offerings-header
+{
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 14px 16px;
+}
+
+.class-offerings-header h2,
+.teacher-dialog-header h2
+{
+  margin: 0;
+}
+
+.class-offerings-actions button
+{
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  font-size: 24px;
+}
+
+.admin-page .class-offerings-table
+{
+  table-layout: fixed;
+  border: 0;
+}
+
+.admin-page .class-offerings-table > thead > tr > th
+{
+  padding: 10px 6px;
+}
+
+.class-offerings-table > thead > tr > th:nth-child(2)
+{
+  width: 25%;
+}
+
+.class-offerings-table > thead > tr > th:nth-child(3),
+.class-offerings-table > thead > tr > th:nth-child(4)
+{
+  width: 90px;
+}
+
+.admin-page .offering-complete-cell { text-align: center; }
+.admin-page .offering-complete-cell input
+{
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color__02);
+  cursor: pointer;
+}
+
+.admin-readonly-fields
+{
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.admin-page .class-offerings-table > tbody > tr > th
+{
+  background: var(--bg);
+  color: var(--fg);
+  text-align: left;
+}
+
+.offering-course-number
+{
+  white-space: nowrap;
+  color: var(--color__01);
+}
+
+.admin-page .offering-roster-cell,
+.admin-page .offering-roster-row > td
+{
+  padding: 0;
+}
+
+.admin-page .offering-roster-toggle
+{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  height: 100%;
+  border: 0;
+  background: var(--bg);
+  color: var(--color__01);
+}
+
+.admin-page .offering-roster-toggle:hover,
+.admin-page .offering-roster-toggle:focus-visible
+{
+  background: var(--color__03);
+  color: var(--bg);
+}
+
+.offering-roster-row[hidden]
+{
+  display: none;
+}
+
+.roster-panel
+{
+  min-width: 0;
+  padding: 16px;
+  border-inline-start: 3px solid var(--color__01);
+}
+
+.roster-panel > .admin-card:last-of-type
+{
+  margin-bottom: 0;
+}
+
+.roster-actions,
+.offering-picker-grid
+{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.roster-action summary,
+.offering-create-form summary
+{
+  min-height: 48px;
+  padding: 12px 14px;
+  color: var(--color__01);
+  cursor: pointer;
+}
+
+.roster-action[open] > summary,
+.offering-create-form[open] > summary
+{
+  border-bottom: 1px solid var(--color__02);
+}
+
+.roster-action .admin-form
+{
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.roster-import-target,
+.roster-import-actions
+{
+  margin: 0;
+  padding: 12px 14px;
+}
+
+.roster-import-actions
+{
+  flex-wrap: wrap;
+}
+
+.teacher-dialog
+{
+  position: fixed;
+  inset: 0;
+  width: min(1080px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color__02);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.teacher-dialog[open]
+{
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.teacher-dialog::backdrop
+{
+  background-color: rgb(0 0 0 / 20%);
+  background-image: repeating-conic-gradient(rgb(0 0 0 / 85%) 0% 25%, transparent 0% 50%);
+  background-size: 4px 4px;
+}
+
+.teacher-dialog-header
+{
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color__02);
+}
+
+.teacher-dialog-header button
+{
+  flex: none;
+  width: 48px;
+  min-height: 48px;
+  padding: 0;
+  font-size: 24px;
+}
+
+.teacher-dialog-content
+{
+  min-height: 0;
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.teacher-dialog-actions
+{
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color__02);
+}
+
+.offering-picker-grid > section
+{
+  min-width: 0;
+}
+
+.offering-picker-grid h3
+{
+  margin: 0 0 12px;
+}
+
+.offering-create-form
+{
+  margin-bottom: 12px;
+  border: 1px solid var(--color__02);
+}
+
+.offering-create-form form
+{
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+}
+
+.offering-picker-table
+{
+  max-height: 45dvh;
+  overflow: auto;
+}
+
+.offering-picker-table td,
+.offering-picker-table label
+{
+  cursor: pointer;
+}
+
+.offering-picker-table input[type="radio"]
+{
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color__02);
+}
+
+.offering-picker-table .is-selected
+{
+  background: var(--color__01);
+  color: var(--bg);
+}
+
+.offering-delete-copy p
+{
+  margin: 0 0 16px;
+}
+
+.teacher-back-link,
+.teacher-section-links a
+{
+  display: inline-block;
+  min-height: 48px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--color__02);
+  text-decoration: none;
+}
+
+.teacher-section-links
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 700px)
+{
+  .roster-actions,
+  .offering-picker-grid
+  {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roster-panel
+  {
+    padding: 8px;
+  }
+
+  .class-offerings-table > thead > tr > th:nth-child(3),
+  .class-offerings-table > thead > tr > th:nth-child(4)
+  {
+    width: 76px;
+  }
+}
+
+.teacher-admin-header h1
+{
+  margin : 0;
+  padding: clamp(18px, 3vw, 32px);
+}
+
+.teacher-admin-header p
+{
+  max-width : none;
+  margin    : 0;
+  padding   : 14px 18px;
+  border-top: 1px solid var(--color__02);
+}
+
+.teacher-launch-grid,
+.admin-card-grid
+{
+  display              : grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap                  : 24px;
+  align-items          : start;
+}
+
+.teacher-launch-card
+{
+  display        : block;
+  min-width      : 0;
+  border         : 1px solid var(--color__02);
+  color          : var(--fg);
+  text-decoration: none;
+  transform      : none;
+  translate      : none;
+}
+
+.teacher-launch-card h2
+{
+  margin : 0;
+  padding: 16px;
+  color  : var(--color__01);
+}
+
+.teacher-launch-card p
+{
+  margin    : 0;
+  padding   : 14px 16px;
+  border-top: 1px solid var(--color__02);
+  color     : inherit;
+}
+
+.teacher-launch-card:hover,
+.teacher-launch-card:focus-visible,
+.teacher-launch-card:active
+{
+  background-color: var(--color__03);
+  color           : var(--bg);
+  transform       : none;
+  translate       : none;
+}
+
+.teacher-launch-card:hover h2,
+.teacher-launch-card:focus-visible h2,
+.teacher-launch-card:active h2
+{
+  color: inherit;
+}
+
+.admin-card
+{
+  min-width: 0;
+  margin   : 0 0 24px;
+  padding  : 0;
+  border   : 1px solid var(--color__02);
+}
+
+.admin-card-grid > .admin-card
+{
+  margin: 0;
+}
+
+.admin-card > h2,
+.admin-card > h3,
+.admin-card-nested > h3
+{
+  margin : 0;
+  padding: 16px;
+}
+
+.admin-card > h2 + *,
+.admin-card > h3 + *,
+.admin-card-nested > h3 + *
+{
+  border-top: 1px solid var(--color__02);
+}
+
+.admin-card > .admin-card-grid
+{
+  padding: 16px;
+}
+
+.admin-card-copy,
+.admin-card > p,
+.admin-card > ul,
+.admin-card-nested > ul
+{
+  margin : 0;
+  padding: 14px 16px;
+}
+
+.admin-card > label
+{
+  display: grid;
+  gap    : 7px;
+  padding: 14px 16px;
+}
+
+.admin-context-bar
+{
+  margin-bottom: 24px;
+  border       : 1px solid var(--color__02);
+}
+
+.admin-context-bar label
+{
+  display              : grid;
+  grid-template-columns: minmax(140px, 0.35fr) minmax(0, 1fr);
+  align-items          : center;
+  gap                  : 12px;
+  padding              : 12px 14px;
+  color                : var(--color__01);
+  text-transform       : uppercase;
+}
+
+.dungeon-context-bar
+{
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items          : stretch;
+}
+
+.dungeon-context-bar > label
+{
+  border-right: 1px solid var(--color__02);
+}
+
+.dungeon-admin-actions
+{
+  display              : grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+}
+
+.dungeon-admin-actions a
+{
+  display        : grid;
+  place-items    : center;
+  min-height     : 100%;
+  padding        : 10px 14px;
+  color          : var(--bg);
+  background     : var(--color__02);
+  text-align     : center;
+  text-decoration: none;
+}
+
+.dungeon-admin-actions a + a
+{
+  border-left: 1px solid var(--bg);
+}
+
+.dungeon-admin-actions a:hover,
+.dungeon-admin-actions a:focus-visible,
+.dungeon-admin-actions a:active
+{
+  color     : var(--bg);
+  background: var(--color__03);
+}
+
+.admin-form
+{
+  display              : grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap                  : 1px;
+  padding              : 1px;
+  background-color     : var(--color__02);
+  align-items          : stretch;
+}
+
+.admin-form > label,
+.admin-weight-grid > label
+{
+  display         : grid;
+  align-content   : start;
+  gap             : 7px;
+  min-width       : 0;
+  padding         : 12px;
+  background-color: var(--bg);
+  color           : var(--color__01);
+  text-transform  : uppercase;
+}
+
+.admin-form > button
+{
+  width     : 100%;
+  min-height: 100%;
+  border    : 0;
+}
+
+.admin-form-wide
+{
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
+
+.admin-weight-grid
+{
+  display              : grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap                  : 1px;
+  margin               : 0;
+  padding              : 1px;
+  background-color     : var(--color__02);
+}
+
+.admin-checkbox-label
+{
+  display              : grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items          : center;
+  align-content        : center !important;
+  gap                  : 6px;
+}
+
+.admin-checkbox-label input[type="checkbox"]
+{
+  width : auto;
+  margin: 0;
+}
+
+.admin-file-field
+{
+  display: grid;
+  gap    : 8px;
+  color  : var(--color__01);
+}
+
+.dungeon-map-editor
+{
+  border-top: 1px solid var(--color__02);
+}
+
+.dungeon-map-toolbar
+{
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items          : stretch;
+  border-bottom        : 1px solid var(--color__02);
+}
+
+.dungeon-map-toolbar > div
+{
+  display    : grid;
+  gap        : 3px;
+  min-width  : 0;
+  padding    : 12px 16px;
+}
+
+.dungeon-map-toolbar strong,
+.dungeon-map-toolbar span
+{
+  overflow     : hidden;
+  text-overflow: ellipsis;
+  white-space  : nowrap;
+}
+
+.dungeon-map-toolbar strong
+{
+  color: var(--color__01);
+}
+
+.dungeon-map-toolbar span
+{
+  font-size: 0.86em;
+}
+
+.dungeon-map-toolbar > button
+{
+  min-width    : 190px;
+  margin       : 0;
+  border       : 0;
+  border-left  : 1px solid var(--color__02);
+  border-radius: 0;
+}
+
+.dungeon-map-empty
+{
+  margin : 0;
+  padding: 24px 16px;
+}
+
+.dungeon-map-layout
+{
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  min-height           : 560px;
+}
+
+.dungeon-map-viewport
+{
+  min-width : 0;
+  min-height: 560px;
+  overflow  : auto;
+  background: var(--bg);
+}
+
+.dungeon-map-canvas
+{
+  position: relative;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color__02) 18%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color__02) 18%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.dungeon-map-links
+{
+  position      : absolute;
+  inset         : 0;
+  width         : 100%;
+  height        : 100%;
+  overflow      : visible;
+  pointer-events: none;
+}
+
+.dungeon-map-links line
+{
+  stroke      : var(--color__03);
+  stroke-width: 4;
+}
+
+.dungeon-map-links marker path
+{
+  fill: var(--color__03);
+}
+
+.dungeon-map-node
+{
+  position      : absolute;
+  display       : grid;
+  align-content : center;
+  gap           : 4px;
+  width         : 216px;
+  min-height    : 104px;
+  margin        : 0;
+  padding       : 12px 14px;
+  overflow      : hidden;
+  border        : 2px solid var(--color__02);
+  border-radius : 0;
+  color         : var(--fg);
+  background    : var(--bg);
+  text-align    : left;
+  cursor        : grab;
+  transform     : none;
+  translate     : none;
+}
+
+.dungeon-map-node:active
+{
+  cursor: grabbing;
+}
+
+.dungeon-map-node:is(:hover, :focus-visible),
+.dungeon-map-node.is-selected
+{
+  border-color: var(--color__03);
+  box-shadow  : inset 0 0 0 2px var(--color__03);
+  color       : var(--fg);
+  background  : var(--bg);
+  transform   : none;
+  translate   : none;
+}
+
+.dungeon-map-node.is-private
+{
+  border-style: dotted;
+}
+
+.dungeon-map-node > span,
+.dungeon-map-node > strong,
+.dungeon-map-node > small
+{
+  overflow     : hidden;
+  text-overflow: ellipsis;
+  white-space  : nowrap;
+}
+
+.dungeon-map-node > span
+{
+  color         : var(--color__01);
+  font-size     : 0.74em;
+  text-transform: uppercase;
+}
+
+.dungeon-map-node > small
+{
+  color    : var(--color__02);
+  font-size: 0.72em;
+}
+
+.dungeon-map-inspector
+{
+  min-width  : 0;
+  border-left: 1px solid var(--color__02);
+}
+
+.dungeon-map-inspector > p,
+.dungeon-map-inspector > h3,
+.dungeon-map-inspector > small
+{
+  display: block;
+  margin : 0;
+  padding: 12px 14px 0;
+}
+
+.dungeon-map-inspector > p
+{
+  color         : var(--color__01);
+  font-size     : 0.8em;
+  text-transform: uppercase;
+}
+
+.dungeon-map-coordinate-grid
+{
+  display              : grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap                  : 10px;
+  margin-top           : 14px;
+  padding              : 14px;
+  border-top           : 1px solid var(--color__02);
+  border-bottom        : 1px solid var(--color__02);
+}
+
+.dungeon-map-coordinate-grid label
+{
+  display       : grid;
+  gap           : 6px;
+  color         : var(--color__01);
+  font-size     : 0.78em;
+  text-transform: uppercase;
+}
+
+.dungeon-map-prerequisites
+{
+  display  : grid;
+  gap      : 1px;
+  min-width: 0;
+  margin   : 0;
+  padding  : 0;
+  border   : 0;
+  background: var(--color__02);
+}
+
+.dungeon-map-prerequisites legend
+{
+  float         : left;
+  width         : 100%;
+  padding       : 12px 14px;
+  color         : var(--bg);
+  background    : var(--color__02);
+  text-transform: uppercase;
+}
+
+.dungeon-map-prerequisites label
+{
+  display              : grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items          : center;
+  gap                  : 9px;
+  padding              : 10px 14px;
+  background           : var(--bg);
+}
+
+.dungeon-map-prerequisites input
+{
+  width : auto;
+  margin: 0;
+}
+
+.dungeon-map-prerequisites label span
+{
+  display  : grid;
+  min-width: 0;
+}
+
+.dungeon-map-prerequisites label :is(strong, small)
+{
+  overflow     : hidden;
+  text-overflow: ellipsis;
+  white-space  : nowrap;
+}
+
+.dungeon-map-prerequisites label small
+{
+  color: var(--color__01);
+}
+
+.dungeon-map-prerequisites > p
+{
+  margin    : 0;
+  padding   : 14px;
+  background: var(--bg);
+}
+
+.admin-table-wrap
+{
+  max-width : 100%;
+  overflow-x: auto;
+}
+
+.admin-card-copy + .admin-table-wrap
+{
+  border-top: 1px solid var(--color__02);
+}
+
+.auth-page
+{
+  width    : min(100%, 620px);
+  margin   : clamp(24px, 10vh, 120px) auto 0;
+  border   : 1px solid var(--color__02);
+}
+
+.auth-page > h1
+{
+  margin : 0;
+  padding: clamp(20px, 4vw, 36px);
+}
+
+.auth-form
+{
+  display              : grid;
+  grid-template-columns: minmax(120px, 0.35fr) minmax(0, 1fr);
+  gap                  : 1px;
+  padding              : 0;
+  border-top           : 1px solid var(--color__02);
+  background-color     : var(--color__02);
+}
+
+.auth-form > label
+{
+  display         : grid;
+  align-items     : center;
+  padding         : 12px;
+  background-color: var(--bg);
+  color           : var(--color__01);
+  text-transform  : uppercase;
+}
+
+.auth-form > input
+{
+  border: 0;
+}
+
+.auth-form > button
+{
+  grid-column: 1 / -1;
+  border     : 0;
+}
+
+.auth-page > .admin-error
+{
+  margin    : 0;
+  border    : 0;
+  border-top: 1px solid currentColor;
+}
+
+.admin-page input[type="range"] 
+{
+  -webkit-appearance: none;
+  width             : 100%;
+  height            : 6px;
+  background        : color-mix(in srgb, var(--fg) 20%, var(--bg));
+  border-radius     : 0;
+  outline           : none;
+}
+
+.admin-page input[type="range"]::-webkit-slider-thumb 
+{
+  -webkit-appearance: none;
+  appearance        : none;
+  width             : 16px;
+  height            : 16px;
+  border-radius     : 50%;
+  background        : var(--color__02);
+  cursor            : pointer;
+  border            : 2px solid var(--fg);
+}
+
+.admin-page input[type="range"]::-moz-range-thumb 
+{
+  width        : 16px;
+  height       : 16px;
+  border-radius: 50%;
+  background   : var(--color__02);
+  cursor       : pointer;
+  border       : 2px solid var(--fg);
+}
+
+.admin-page input[type="range"]::-webkit-slider-runnable-track 
+{
+  background   : var(--color__02);
+  height       : 8px;
+  border-radius: 3px;
+}
+
+.admin-page input[type="range"]::-moz-range-track 
+{
+  background   : var(--color__02);
+  height       : 6px;
+  border-radius: 3px;
+}
+
+.admin-error,
+.admin-notice
+{
+  margin : 0 0 24px;
+  padding: 12px 14px;
+  border : 1px solid currentColor;
+}
+
+.admin-error
+{
+  color: var(--color__02);
+}
+
+.admin-notice
+{
+  color: var(--color__03);
+}
+
+.admin-section {
+  margin-top: 20px;
+}
+
+.admin-results {
+  margin-top: 30px;
+}
+
+.admin-class-block {
+  margin-bottom: 50px;
+}
+
+.grade-student-header
+{
+  display    : flex;
+  align-items: center;
+  gap        : 16px;
+  margin     : 24px 0;
+}
+
+.grade-student-header h1
+{
+  min-width  : 0;
+  margin     : 0;
+  overflow-wrap: anywhere;
+}
+
+.grade-student-header button
+{
+  flex       : 0 0 auto;
+  white-space: nowrap;
+}
+
+.grade-semester
+{
+  margin-block: 24px;
+  border-top  : 1px solid var(--color__02);
+}
+
+.grade-semester > summary
+{
+  display: list-item;
+  padding: 16px 0;
+  cursor : pointer;
+}
+
+.grade-semester > summary h2
+{
+  display: inline;
+  margin : 0;
+}
+
+.grade-viewer-page [id]
+{
+  scroll-margin-top: calc(var(--site-notice-height, 0px) + var(--grade-progress-height, 0px) + 16px);
+}
+
+.admin-nested-list {
+  margin      : 0;
+  padding-left: 16px;
+}
+
+.admin-table-total {
+  font-weight: 600;
+}
+
+.admin-note {
+  border : 1px solid var(--color__02);
+  width  : min(100%, 600px);
+  margin : 0;
+  padding: 20px;
+}
+
+.grade-viewer-box {
+  margin-top   : 12px;
+  margin-bottom: 12px;
+}
+
+div.grade-viewer-box {
+  display: block;
+}
+
+table.grade-viewer-box {
+  display: table;
+}
+
+.grade-viewer-box > table,
+.grade-viewer-box > .admin-note {
+  margin: 0;
+}
+
+.admin-notice-marquee {
+  position        : fixed;
+  top             : 0;
+  left            : 0;
+  right           : 0;
+  z-index         : 1000;
+  border-bottom   : 2px solid var(--bg);
+  background-color: var(--color__01);
+  color           : var(--bg);
+  font-size       : 28px;
+  line-height     : 1;
+  padding         : 14px 0;
+  pointer-events  : none;
+  overflow        : hidden;
+  white-space     : nowrap;
+}
+
+.admin-notice-marquee span {
+  display    : block;
+  width      : 100%;
+  text-align : center;
+}
+
+.project-breakdown {
+  margin-left: 20px;
+  margin-top : 30px;
+}
+
+.grader-page {
+  max-width: none;
+  padding-top: 0;
+}
+
+.grader-page h1 {
+  margin-top   : 0;
+  margin-bottom: 0;
+}
+
+.grader-controls {
+  position      : sticky;
+  top           : 0;
+  z-index       : 20;
+  background    : var(--bg);
+  padding-bottom: 6px;
+  border-bottom : 1px solid var(--color__02);
+}
+
+.grader-controls h1 {
+  margin-bottom: 0;
+}
+
+.grader-layout {
+  display              : grid;
+  grid-template-columns: minmax(50%, 1.08fr) minmax(0, 0.92fr);
+  align-items          : flex-start;
+  gap                  : 2rem;
+  max-width            : none;
+  padding-top          : 12px;
+}
+
+.grader-list {
+  min-width: 0;
+}
+
+.grader-class-picker {
+  display              : grid;
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  align-items          : end;
+  gap                  : 10px;
+  margin-bottom        : 8px;
+}
+
+.grader-control-row {
+  display              : grid;
+  grid-template-columns: 1fr;
+  align-items          : start;
+  gap                  : 4px;
+}
+
+.grader-class-picker label {
+  color         : var(--color__01);
+  text-transform: uppercase;
+}
+
+.grader-class-picker select {
+  width    : 100%;
+  padding  : 6px 8px;
+}
+
+.grader-assignment-summary {
+  border       : 1px solid var(--color__02);
+  margin-bottom: 18px;
+  padding      : 12px;
+}
+
+.grader-assignment-summary h2,
+.grader-assignment-summary p {
+  margin: 0 0 8px 0;
+}
+
+.grader-assignment-summary p:last-child {
+  margin-bottom: 0;
+}
+
+.grader-student-strip
+{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: stretch;
+  border: 1px solid var(--color__02);
+}
+
+.grader-current-student
+{
+  min-width: 0;
+  padding: 14px 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.grader-current-student h2
+{
+  font-size: clamp(18px, 2.4vw, 28px);
+}
+
+.admin-page .grader-student-neighbor
+{
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 6px;
+  border: 0;
+  background: var(--bg);
+  color: var(--color__01);
+  font-size: 0.8em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.grader-student-neighbor:first-child
+{
+  border-right: 1px solid var(--color__02);
+}
+
+.grader-student-neighbor:last-child
+{
+  border-left: 1px solid var(--color__02);
+}
+
+.admin-page .grader-student-neighbor:hover,
+.admin-page .grader-student-neighbor:focus-visible
+{
+  background: var(--color__03);
+  color: var(--bg);
+}
+
+.grader-editor-fields
+{
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.grader-list table,
+.grader-list th,
+.grader-list td {
+  text-transform: none;
+}
+
+.grader-list th {
+  font-size     : 16px;
+  letter-spacing: 0;
+}
+
+.grader-list strong,
+.grader-pane strong,
+.grader-pane h2,
+.grader-pane h3 {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.grader-pane h2,
+.grader-pane h3 {
+  font-size: 24px;
+}
+
+.grader-participation-score {
+  display      : flex;
+  align-items  : center;
+  gap          : 12px;
+  margin-bottom: 10px;
+}
+
+.grader-participation-comment {
+  width     : 100%;
+  min-height: 100px;
+  margin-top: 18px;
+}
+
+.grader-attendance-controls {
+  display  : flex;
+  flex-wrap: wrap;
+  gap      : 12px;
+}
+
+.grader-stepper {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 8px;
+  margin-top : 8px;
+}
+
+.grader-stepper button {
+  min-width: 38px;
+  margin   : 0;
+  padding  : 6px 10px;
+}
+
+.grader-page .grader-assignment-button {
+  background-color: var(--color__02);
+  color           : var(--bg);
+  margin          : 0 8px 8px 0;
+}
+
+.grader-page .grader-assignment-button.ungraded {
+  background-color: var(--color__03);
+  color           : var(--bg);
+}
+
+.grader-page .grader-assignment-button.active,
+.grader-page .grader-assignment-button.ungraded.active {
+  background-color: var(--color__01);
+  color           : var(--bg);
+}
+
+.grader-pane {
+  position   : sticky;
+  top        : 150px;
+  align-self : flex-start;
+  background : var(--bg);
+  padding    : 1rem;
+  border     : 1px solid var(--color__02);
+  min-width  : 0;
+  max-height : calc(100vh - 170px);
+  overflow-y : auto;
+}
+
+.grader-checkbox {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 6px;
+  margin-top : 10px;
+}
+
+.grader-row {
+  margin-bottom: 8px;
+}
+
+.grader-score {
+  margin-left: 8px;
+}
+
+.grader-modifiers,
+.grader-button-row {
+  margin-top: 16px;
+}
+
+.grader-compact-row {
+  margin-top: 8px;
+}
+
+.admin-inline-control {
+  margin-right: 6px;
+}
+
+.admin-number-small {
+  width: 90px;
+}
+
+.admin-full-textarea {
+  width     : 100%;
+  min-height: 120px;
+  margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .dungeon-admin-grid,
+  .dungeon-switch-grid
+  {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grader-class-picker {
+    grid-template-columns: 1fr;
+  }
+
+  .grader-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .grader-pane {
+    position: static;
+  }
+
+  .dungeon-map-layout
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .dungeon-map-inspector
+  {
+    border-top : 1px solid var(--color__02);
+    border-left: 0;
+  }
+}
+
+@media (max-width: 720px)
+{
+  .dungeon-context-bar
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .dungeon-context-bar > label
+  {
+    border-right : 0;
+    border-bottom: 1px solid var(--color__02);
+  }
+
+  .dungeon-admin-actions
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .dungeon-admin-actions a + a
+  {
+    border-top : 1px solid var(--bg);
+    border-left: 0;
+  }
+
+  .dungeon-admin-grid,
+  .dungeon-switch-grid
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .dungeon-map-toolbar
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .dungeon-map-toolbar > button
+  {
+    min-height : 48px;
+    border-top : 1px solid var(--color__02);
+    border-left: 0;
+  }
+  .teacher-admin-nav
+  {
+    display      : grid;
+    margin-bottom: 16px;
+  }
+
+  .teacher-admin-nav-panel:not([hidden])
+  {
+    display: block;
+  }
+
+  .teacher-admin-nav-links
+  {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+  }
+
+  .teacher-admin-nav-links > *
+  {
+    min-width    : 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-context-bar label,
+  .auth-form
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-form > button
+  {
+    grid-column: auto;
+  }
+
+  .admin-weight-grid
+  {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-page th,
+  .admin-page td
+  {
+    padding: 8px;
+  }
+}
+
+.admin-delete-button {
+  margin-right: 8px;
+}
+
+.roster-field
+{
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 120px;
+}
+
+.roster-field > span
+{
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-page .roster-field > button,
+.admin-page .roster-remove-button
+{
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  line-height: 1;
+}
+
+.roster-field-edit
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 180px;
+}
+
+.admin-page .roster-field-edit input
+{
+  flex: 1 1 120px;
+  width: 120px;
+  padding: 5px 7px;
+}
+
+.admin-page .roster-field-edit button
+{
+  padding: 5px 8px;
+}
+
+.roster-removal-dialog
+{
+  position: fixed;
+  inset: 0;
+  width: min(470px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color__02);
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 0 20px 70px rgb(0 0 0 / 35%);
+}
+
+.roster-removal-dialog::backdrop
+{
+  background: rgb(0 0 0 / 76%);
+}
+
+.roster-removal-panel h2
+{
+  margin: 0;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--color__02);
+  color: var(--color__01);
+}
+
+.roster-removal-copy
+{
+  padding: 18px 20px;
+}
+
+.roster-removal-copy p
+{
+  margin: 0 0 12px;
+}
+
+.roster-removal-copy p:last-child
+{
+  margin-bottom: 0;
+}
+
+.roster-removal-actions
+{
+  display: flex;
+  justify-content: flex-end;
+  gap: 1px;
+  padding: 1px;
+  border-top: 1px solid var(--color__02);
+  background: var(--color__02);
+}
+
+.roster-removal-actions button
+{
+  min-width: 130px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--color__01);
+  font: inherit;
+  cursor: pointer;
+}
+
+.roster-removal-actions button:last-child
+{
+  background: var(--color__02);
+  color: var(--bg);
+}
+
+.roster-removal-actions button:hover,
+.roster-removal-actions button:focus-visible
+{
+  background: var(--color__03);
+  color: var(--bg);
+}
+
+.roster-removal-actions button:disabled
+{
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.rubric-delete-button {
+  margin-left: 10px;
+}
+
+.updater-offering-group {
+  margin-top   : 24px;
+  margin-bottom: 32px;
+}
+
+.updater-offering-group h3 {
+  margin-bottom: 8px;
+}
+
+.typer-page {
+  width          : calc(100% + (2 * var(--page-pad)));
+  max-width      : none;
+  min-width      : 0;
+  min-height     : 100dvh;
+  margin         : calc(-1 * var(--page-pad));
+  display        : flex;
+  flex-direction : column;
+  overflow       : clip;
+  background     : var(--bg);
+  color          : var(--fg);
+  font-family    : var(--code-font, 'IBM-VGA', monospace);
+  line-height    : 1.2;
+}
+
+.typer-control-drawer {
+  flex      : 0 0 auto;
+  min-width : 0;
+  background: var(--bg);
+  z-index   : 1;
+}
+
+.typer-drawer-toggle {
+  width                : 100%;
+  min-height           : 38px;
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) 3rem;
+  margin               : 0;
+  padding              : 0;
+  border               : 0;
+  border-bottom        : 1px solid var(--color__02);
+  border-radius        : 0;
+  background           : var(--bg);
+  color                : var(--color__01);
+  font                 : inherit;
+  text-transform       : uppercase;
+  transform            : none;
+  translate            : none;
+}
+
+.typer-drawer-toggle > span {
+  min-width  : 0;
+  min-height : 38px;
+  display    : grid;
+  place-items: center;
+  padding    : 8px 10px;
+}
+
+.typer-drawer-toggle > span + span {
+  border-left: 1px solid var(--color__02);
+}
+
+.typer-drawer-toggle:is(:hover, :focus-visible, :active) {
+  color     : var(--bg);
+  background: var(--color__03);
+  transform : none;
+  translate : none;
+}
+
+.typer-drawer-toggle:focus-visible {
+  outline       : 2px solid var(--color__02);
+  outline-offset: -2px;
+}
+
+.typer-control-panel {
+  display              : grid;
+  grid-template-rows   : 0fr;
+  transition           : grid-template-rows 180ms ease;
+}
+
+.typer-control-panel.is-open {
+  grid-template-rows: 1fr;
+}
+
+.typer-control-panel-inner {
+  min-height: 0;
+  overflow  : hidden;
+}
+
+.typer-controls {
+  display              : grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom        : 1px solid var(--color__02);
+  background           : var(--bg);
+}
+
+.typer-control-cell {
+  min-width: 0;
+  display  : grid;
+  margin   : 0;
+  padding  : 0;
+  border   : 0;
+}
+
+.typer-control-cell + .typer-control-cell {
+  border-left: 1px solid var(--color__02);
+}
+
+.typer-wave-cell {
+  border-top: 1px solid var(--color__02);
+}
+
+.typer-control-cell:nth-child(3n + 1) {
+  border-left: 0;
+}
+
+.typer-control-cell > span:first-child {
+  display         : block;
+  padding         : 8px 10px;
+  text-align      : center;
+  text-transform : uppercase;
+  color           : var(--color__01);
+  background      : var(--bg);
+  border-bottom   : 1px solid var(--color__02);
+  white-space     : nowrap;
+  overflow        : hidden;
+  text-overflow   : ellipsis;
+}
+
+.typer-range-row {
+  min-width            : 0;
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) 6ch;
+  align-items          : stretch;
+  min-height           : 40px;
+}
+
+.typer-range-row input[type="range"] {
+  min-width   : 0;
+  width       : 100%;
+  margin      : 0;
+  padding     : 8px 10px;
+  accent-color: var(--color__01);
+  background  : var(--bg);
+}
+
+.typer-range-row output {
+  display              : grid;
+  place-items          : center;
+  min-width            : 6ch;
+  padding              : 8px;
+  border-left          : 1px solid var(--color__02);
+  color                : var(--bg);
+  background           : var(--color__02);
+  font-variant-numeric : tabular-nums;
+}
+
+.typer-button-grid {
+  grid-column          : 1 / -1;
+  display              : grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top           : 1px solid var(--color__02);
+}
+
+.typer-button-grid button {
+  min-width      : 0;
+  min-height     : 42px;
+  margin         : 0;
+  padding        : 9px 8px;
+  border         : 0;
+  border-radius  : 0;
+  background     : var(--bg);
+  color          : var(--color__01);
+  font           : inherit;
+  line-height    : 1.15;
+  transform      : none;
+  translate      : none;
+}
+
+.typer-button-grid button + button {
+  border-left: 1px solid var(--color__02);
+}
+
+.typer-button-grid button[aria-pressed="true"] {
+  color     : var(--bg);
+  background: var(--color__01);
+}
+
+.typer-button-grid button:is(:hover, :focus-visible, :active) {
+  color     : var(--bg);
+  background: var(--color__03);
+  transform : none;
+  translate : none;
+}
+
+.typer-button-grid button:focus-visible {
+  outline       : 2px solid var(--color__02);
+  outline-offset: -2px;
+}
+
+.typer-debug-grid {
+  grid-column          : 1 / -1;
+  display              : grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-top           : 1px solid var(--color__02);
+}
+
+.typer-debug-grid[hidden] {
+  display: none;
+}
+
+.typer-debug-grid > span {
+  min-width            : 0;
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) 9ch;
+  align-items          : stretch;
+  font-variant-numeric : tabular-nums;
+}
+
+.typer-debug-grid > span + span {
+  border-left: 1px solid var(--color__02);
+}
+
+.typer-debug-grid b,
+.typer-debug-grid output {
+  display    : grid;
+  place-items: center;
+  min-width  : 0;
+  min-height : 38px;
+  padding    : 7px;
+  font-weight: inherit;
+  text-align : center;
+  white-space: nowrap;
+}
+
+.typer-debug-grid b {
+  color: var(--color__01);
+}
+
+.typer-debug-grid output {
+  width      : 9ch;
+  border-left: 1px solid var(--color__02);
+  color      : var(--bg);
+  background : var(--color__02);
+}
+
+.typer-stage {
+  flex       : 1 1 auto;
+  min-width  : 0;
+  min-height : clamp(18rem, 48vh, 44rem);
+  display    : grid;
+  place-items: center;
+  overflow   : hidden;
+  background : var(--bg);
+  outline    : none;
+  cursor     : text;
+}
+
+.typer-stage:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--color__01);
+}
+
+.typer-screen,
+.typer-measure {
+  /* The source face is a native 8×16 grid at exactly 16 CSS pixels. */
+  font-family   : 'IBM-VGA', monospace;
+  font-size     : 16px;
+  font-weight   : normal;
+  font-style    : normal;
+  line-height   : 16px;
+  white-space   : pre;
+  letter-spacing: 0;
+  font-kerning  : none;
+  font-synthesis: none;
+  text-rendering: optimizeSpeed;
+  font-variant-ligatures: none;
+}
+
+.typer-screen {
+  display   : inline-block;
+  max-width : 100%;
+  margin    : 0;
+  padding   : 0;
+  border    : 0;
+  overflow  : visible;
+  color     : var(--color__02);
+  background: transparent;
+}
+
+.typer-measure {
+  position  : absolute;
+  inset     : auto auto auto -10000px;
+  visibility: hidden;
+  display   : inline-block;
+  margin    : 0;
+  padding   : 0;
+  border    : 0;
+}
+
+.typer-attribution {
+  flex                 : 0 0 auto;
+  display              : grid;
+  grid-template-columns: minmax(8rem, 18%) minmax(0, 1fr);
+  border-top           : 1px solid var(--color__02);
+  font-style           : normal;
+}
+
+.typer-attribution > * {
+  min-width: 0;
+  padding  : 10px 12px;
+}
+
+.typer-attribution > span {
+  display       : grid;
+  place-items   : center;
+  background    : var(--color__02);
+  color         : var(--bg);
+  text-transform: uppercase;
+}
+
+.typer-attribution cite {
+  border-left: 1px solid var(--color__02);
+  color      : var(--fg);
+  font-style : normal;
+}
+
+@media (max-width: 800px) {
+  .typer-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .typer-control-cell + .typer-control-cell {
+    border-left: 0;
+  }
+
+  .typer-scale-cell + .typer-scale-cell {
+    border-top: 1px solid var(--color__02);
+  }
+
+  .typer-button-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .typer-button-grid button + button {
+    border-left: 0;
+  }
+
+  .typer-button-grid button:nth-child(even) {
+    border-left: 1px solid var(--color__02);
+  }
+
+  .typer-button-grid button:nth-child(n + 3) {
+    border-top: 1px solid var(--color__02);
+  }
+
+  .typer-quote-button:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .typer-debug-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .typer-debug-grid > span + span {
+    border-top : 1px solid var(--color__02);
+    border-left: 0;
+  }
+
+  .typer-stage {
+    min-height: 52vh;
+  }
+}
+
+@media (max-width: 480px) {
+  .typer-attribution {
+    grid-template-columns: 1fr;
+  }
+
+  .typer-attribution cite {
+    border-top : 1px solid var(--color__02);
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typer-page *,
+  .typer-page *::before,
+  .typer-page *::after {
+    scroll-behavior: auto !important;
+    transition     : none !important;
+    animation      : none !important;
+  }
+}

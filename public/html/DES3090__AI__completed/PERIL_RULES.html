@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PERIL! Rules</title>
+    <style>
+        :root
+        {
+            --felt: #198f2f;
+            --felt-dark: #127024;
+            --cream: #fff6e8;
+            --ink: #171313;
+            --accent: #f84f63;
+            --accent-dark: #bd2f45;
+            --border: #f0e2cf;
+        }
+
+        *
+        {
+            box-sizing: border-box;
+        }
+
+        html, body
+        {
+            margin: 0;
+            min-height: 100%;
+            font-family: Arial, sans-serif;
+            color: var(--cream);
+            background:
+                radial-gradient(circle at top, rgba(255, 255, 255, 0.08), transparent 36%),
+                linear-gradient(180deg, var(--felt), var(--felt-dark));
+        }
+
+        body
+        {
+            padding: 32px 20px 48px;
+        }
+
+        .page
+        {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .hero
+        {
+            border: 4px solid var(--border);
+            border-radius: 28px;
+            background: rgba(0, 0, 0, 0.18);
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .hero-top
+        {
+            padding: 28px 28px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .hero-title
+        {
+            margin: 0;
+            font-size: clamp(44px, 7vw, 88px);
+            line-height: 0.9;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            color: var(--accent);
+            text-shadow: 0 8px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .hero-subtitle
+        {
+            margin: 10px 0 0;
+            font-size: clamp(18px, 2.2vw, 28px);
+            font-weight: 700;
+            color: var(--cream);
+        }
+
+        .badge
+        {
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 2px solid var(--border);
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .hero-body
+        {
+            padding: 8px 28px 28px;
+            font-size: 18px;
+            line-height: 1.55;
+        }
+
+        .grid
+        {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            margin-top: 22px;
+        }
+
+        .panel
+        {
+            border: 3px solid var(--border);
+            border-radius: 24px;
+            padding: 22px 22px 18px;
+            background: rgba(0, 0, 0, 0.18);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+        }
+
+        .panel h2
+        {
+            margin: 0 0 14px;
+            font-size: 28px;
+            line-height: 1;
+            color: var(--cream);
+        }
+
+        .panel p
+        {
+            margin: 0 0 12px;
+            line-height: 1.5;
+        }
+
+        .panel ul
+        {
+            margin: 0;
+            padding-left: 22px;
+            line-height: 1.55;
+        }
+
+        .panel li + li
+        {
+            margin-top: 8px;
+        }
+
+        .values
+        {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .value-card
+        {
+            border-radius: 18px;
+            border: 2px solid var(--border);
+            background: rgba(255, 255, 255, 0.12);
+            padding: 16px 14px;
+        }
+
+        .value-card strong
+        {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 20px;
+            color: var(--accent);
+        }
+
+        .notes
+        {
+            margin-top: 18px;
+            padding: 18px 22px;
+            border-radius: 22px;
+            border: 3px solid var(--border);
+            background: rgba(0, 0, 0, 0.22);
+            line-height: 1.55;
+        }
+
+        .notes strong
+        {
+            color: var(--accent);
+        }
+
+        a
+        {
+            color: var(--cream);
+        }
+
+        @media (max-width: 860px)
+        {
+            .hero-top
+            {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .grid
+            {
+                grid-template-columns: 1fr;
+            }
+
+            .values
+            {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <section class="hero">
+            <div class="hero-top">
+                <div>
+                    <h1 class="hero-title">PERIL!</h1>
+                    <p class="hero-subtitle">Rules and Scoring</p>
+                </div>
+                <div class="badge">Exactly 2 Players</div>
+            </div>
+            <div class="hero-body">
+                <p>
+                    <strong>PERIL!</strong> is a head-to-head betting card game for exactly two players.
+                    The goal is to get to 17, or finish closer to 17 than your opponent, without going past it.
+                    Both players place their starting bets before the round begins, then each player is dealt two cards face down.
+                    Once both opening hands are dealt, the cards flip face up and the turn sequence begins.
+                </p>
+                <p>
+                    On a turn, a player decides whether to <strong>hit</strong> or <strong>stand</strong>.
+                    A fourth card can only be taken by <strong>doubling down</strong>, which means adding an amount equal to the player’s original bet,
+                    or going all-in if they cannot fully cover that increase.
+                    The player closest to 17 at the end of the round wins.
+                </p>
+            </div>
+        </section>
+
+        <section class="grid">
+            <article class="panel">
+                <h2>Card Values</h2>
+                <div class="values">
+                    <div class="value-card">
+                        <strong>Ace</strong>
+                        <div>+1</div>
+                    </div>
+                    <div class="value-card">
+                        <strong>Number Cards</strong>
+                        <div>Equal their shown value</div>
+                    </div>
+                    <div class="value-card">
+                        <strong>Face Cards</strong>
+                        <div>-1 each</div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="panel">
+                <h2>Basic Flow</h2>
+                <ul>
+                    <li>Both players place their initial bets before the round starts.</li>
+                    <li>Each player receives two face-down cards.</li>
+                    <li>After both hands are dealt, the cards flip face up.</li>
+                    <li>Players take turns choosing to hit or stand.</li>
+                    <li>The first three cards stay on the top row.</li>
+                    <li>If a player doubles down for a fourth card, that card is placed on the lower row.</li>
+                </ul>
+            </article>
+
+            <article class="panel">
+                <h2>Betting Rules</h2>
+                <ul>
+                    <li>Players can open with different bets. Example: one player can bet 100 while the other bets 300.</li>
+                    <li>If one player doubles down, the other player does not need to match that doubled bet.</li>
+                    <li>If a player stands on their third card and later chooses to double down, they may still do so if they add an amount equal to their initial bet.</li>
+                    <li>A player may receive up to three cards before needing to double down for a fourth.</li>
+                </ul>
+            </article>
+
+            <article class="panel">
+                <h2>Round Resolution</h2>
+                <ul>
+                    <li>If one player reaches 17 first, the other player still gets a chance to play out their turn and try to push.</li>
+                    <li>A push only happens when both players finish with equivalent hands.</li>
+                    <li>If both players end with equivalent hands after both have doubled down, the round enters sudden death.</li>
+                    <li>If a player is dealt an opening hand with a combined value exceeding 18, that player automatically loses.</li>
+                    <li>Players alternate which side goes first from round to round so there is less first-player advantage.</li>
+                </ul>
+            </article>
+        </section>
+
+        <section class="notes">
+            <p><strong>Sudden Death:</strong> In sudden death, the winner is still the player closest to 17, but going over 17 no longer matters. Players also do not need to double their doubled-down amount in sudden death.</p>
+            <p><strong>Sudden Death Push:</strong> If both players are still tied after sudden death, the round is a push and no money changes hands.</p>
+        </section>
+    </main>
+</body>
+</html>

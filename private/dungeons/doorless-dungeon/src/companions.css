@@ -1,0 +1,44 @@
+.dungeon-map {
+    position: absolute;
+    z-index: 5;
+    top: 95px;
+    left: 12px;
+    background: var(--dungeon-bg);
+}
+.dungeon-map > button { display: block; padding: 7px 12px; font-size: clamp(9px, 1.2vw, 12px); }
+.dungeon-map.expanded { z-index: 16; inset: 0; width: 100%; height: 100%; padding: 3%; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; gap: 12px; background: var(--dungeon-dither); }
+.dungeon-map-body { min-height: 0; width: 100%; padding: 10px; display: grid; grid-template-rows: minmax(0, 1fr) auto; border: 0; }
+.dungeon-map canvas { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; image-rendering: pixelated; }
+.dungeon-map p { margin: 5px 0 2px; line-height: 1.6; letter-spacing: 0; text-align: center; background: var(--dungeon-bg); }
+#game:has(.dungeon-map.expanded, #partyDialog[open]) > :is(.dungeon-hud-stack, .dungeon-corner-actions, #inventorySlots, #interactButton, #createExitButton, #movementControls, #dungeonProgressStatus) { visibility: hidden; }
+:root { --map-floor: var(--d-color-02); --map-you: var(--d-color-01); --map-monster: var(--d-color-01); --map-party: var(--d-color-01); --map-item: var(--d-color-03); --map-door: var(--d-color-03); }
+#game .dungeon-map .map-you { color: var(--map-you) !important; }
+#game .dungeon-map .map-monster { color: var(--map-monster) !important; }
+#game .dungeon-map .map-party { color: var(--map-party) !important; }
+#game .dungeon-map .map-item { color: var(--map-item) !important; }
+#game .dungeon-map .map-door { color: var(--map-door) !important; }
+.party-dialog {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: clamp(10px, 2vw, 20px);
+    max-width: none;
+    overflow: auto;
+    border: 0;
+    outline: none;
+    background: transparent;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+.party-dialog::backdrop { background: var(--dungeon-dither); }
+.party-dialog h1 { width: fit-content; max-width: 100%; margin: 0 auto var(--dungeon-ui-gap); font-size: clamp(14px, 2vw, 22px); font-weight: normal; background: var(--dungeon-bg); }
+.party-members { display: flex; justify-content: center; align-items: center; gap: var(--dungeon-ui-gap); margin-bottom: 16px; }
+.party-members figure { flex: 1 1 0; min-width: 0; max-width: 220px; margin: 0; }
+.party-members canvas { display: block; width: 100%; height: var(--party-portrait-height, 240px); object-fit: contain; image-rendering: pixelated; }
+.party-members figcaption { width: fit-content; max-width: 100%; margin: var(--dungeon-ui-gap) auto 0; font-size: var(--dungeon-label-size); overflow-wrap: anywhere; background: var(--dungeon-bg); }
+.party-dialog > button { font-size: var(--dungeon-label-size); }
+@media (max-width: 500px) {
+    .dungeon-map:not(.expanded) { top: 85px; left: 7px; }
+    .dungeon-map.expanded { gap: 6px; padding: 2%; }
+    .dungeon-map-body { padding: 4px; }
+}

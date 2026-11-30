@@ -1,0 +1,169 @@
+<!-- 
+    could this be a game, like click a bunch of points and then....idk
+    it does something? like hyou're trying to avoid a moving obstacle?  
+
+    fixes/changes:
+    * why does it start slow? 
+        * adding elements? 
+        * adding styles? 
+    * start in the middle -> get computed style
+    * should I just be using canvas? 
+    * best way to "close" shapes?
+
+    related ideas: 
+    * hold/press and "charge up" when moused over, and then launch? 
+    * click multiple points, save repeating array of looped behavior
+    * draw other circles distance based
+
+    "type design" version ->
+    * clicking a new point adds elements to the array
+    * no popping of the array
+    * pressing "s" or some other button to stop a stroke, 
+    * clicking then starts a new stroke (multi-dim arrays?)
+    * shapes continue to rotate, you can then
+        * start + stop rotation
+        * reverse rotation
+        * speed up + slow down
+        * "step through" back or forward
+    * for this you tell it what letter you want to draw, 
+        * it tells you somewhere
+        * shows existing letters
+    * switch to typing mode. 
+    * button to save as a ttf file
+    
+-->
+<html>
+    <head>
+        <style>
+            /* ---------------------------------------------- */
+            body
+            {
+                background-color: #000000;
+            }
+            
+            #huey:hover
+            {
+                background-color: #FF00FF;
+                filter          : blur(2px);
+            }
+            
+            #huey
+            {
+                width           : 100px;
+                height          : 50px;
+                background-color: #0000FF;
+                position        : absolute;
+                top             : -25px;
+                left            : -25px;
+                transform       : rotate(0deg) translateX(-50%) translateY(-50%);
+            }
+
+            #huey:active
+            {
+                background-color: #FF0000;
+                filter: blur(5px);
+            }
+
+            .trail
+            {
+                opacity         : 1.0;
+                background-color: none;
+                width           : 100px;
+                height          : 50px;
+                position        : absolute;
+                transform       : rotate(0deg) translateX(-50%) translateY(-50%);
+                z-index         : -100;
+                border          : 4px solid #FF00FF;
+            }
+            /* ---------------------------------------------- */
+        </style>
+    </head>
+    <body>
+        <!-- ALL IS HUEY -->
+        <div id = "huey"></div>
+
+        <script>
+            let frame_count = 0;
+            //dat huey
+            const huey = document.getElementById("huey");
+            
+            //other vars
+            let target_x, target_y, huey_x, huey_y;
+            
+            //others huey
+            const trails = 40;
+
+            //where they go
+            let loc_x = [];
+            let loc_y = [];
+            let loc_r = [];
+            
+            //where he go
+            huey_x = 0;
+            huey_y = 0;
+            huey_rot = 0;
+
+            
+            /* key handler */
+            /* ----------------------------------------------------- */
+            document.addEventListener("keydown", (e) =>
+            {
+                if(e.key == "c" || e.key == "C")
+                {
+                    console.log("pressin' C");
+                }
+            });
+            /* ----------------------------------------------------- */
+
+            /* click handler */
+            /* ----------------------------------------------------- */
+            document.addEventListener("click", (e) =>
+            {
+                if(loc_x.length == 0)
+                {
+                    //show huey
+
+                    //set location
+
+                    //
+                }else 
+                {
+                    target_x = e.clientX;
+                    target_y = e.clientY;
+                
+                    let interval = setInterval((e)=>
+                    {
+                        if(frame_count % 4 == 0)
+                        {
+                            loc_x.push(huey_x);
+                            loc_y.push(huey_y);
+                            loc_r.push(huey_rot);
+                            
+                            const new_trail = document.createElement("div");
+                            new_trail.id    = "trail_" + loc_x.length;
+                            new_trail.classList.add("trail");
+                            document.body.appendChild(new_trail);
+
+                            for(let i = 0; i < loc_x.length; i++)
+                            {
+                                document.getElementById("trail_" + i).style.left = loc_x[i] + "px";
+                                document.getElementById("trail_" + i).style.top = loc_y[i] + "px";
+                                document.getElementById("trail_" + i).style.transform = "translateX(-50%) translateY(-50%) rotate(" + loc_r[i] + "deg)"
+                            }
+                        }
+
+                        huey_x += (target_x - huey_x) * 0.05;
+                        huey_y += (target_y - huey_y) * 0.05;
+                        huey_rot -= .3;
+
+                        huey.style.left = huey_x + "px";
+                        huey.style.top  = huey_y + "px";
+                        huey.style.transform = "translateX(-50%) translateY(-50%) rotate(" + huey_rot + "deg)"
+                        frame_count++;
+                    }, 90);
+                }
+            });
+            /* ----------------------------------------------------- */
+        </script>
+    </body>
+</html>

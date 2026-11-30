@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <style>
+            /* CSS */
+            /* --------------------------------------------> */
+            html, body
+            {
+                margin: 0;
+                height: 100%;
+            }
+
+            /* center image horizontally + vertically */
+            body
+            {
+                display        : flex;
+                align-items    : center;
+                justify-content: center;
+            }
+
+            #image_holder
+            {
+                max-width: 100%;
+                max-height:100%;
+            }
+
+            #image_holder:hover
+            {
+                cursor: pointer;
+            }
+            /* --------------------------------------------> */
+        </style>
+    </head>
+
+    <body>
+        <!-- change src here to your first image -->
+        <img id = "image_holder" src = "images/JOHNNY.gif">
+    
+        <script>
+            // JAVASCRIPT
+            //-------------------------------------------->
+            /*
+            this is your list of images, 
+            they must be separated by commas.
+            In this case they are in a folder called 
+            "images" but you don't need to do this.
+
+            change this to your images
+            in the order you want to show them
+            */
+            const src_list = 
+            [
+                "images/JOHNNY.gif",
+                "images/SUZIE.gif"
+            ]
+
+            const image_holder  = document.getElementById("image_holder");
+            let   current_image = 0;
+
+            //preload images
+            //(in case they are big gifs)
+            src_list.forEach((src)=>
+            {
+                const img = new Image();
+                img.src = src;
+            });
+
+            //handle click
+            image_holder.addEventListener("click", () =>
+            {
+                current_image++;
+
+                if(current_image >= src_list.length)
+                {
+                    current_image = 0;        
+                }
+
+                image_holder.src = src_list[current_image];
+            });
+            //-------------------------------------------->
+        </script>
+    </body>
+</html>

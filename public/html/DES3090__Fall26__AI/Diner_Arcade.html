@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang = "en">
+    <!-- HEAD -->
+    <!-- ///////////////////////////////////// -->
+    <head>
+        <meta charset = "utf-8">
+        <meta name = "viewport" content = "width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>What the Fry? / Counter rush</title>
+
+        <!-- CSS -->
+        <style>
+            *
+            {
+                box-sizing : border-box;
+            }
+
+            html, body, #scene
+            {
+                width    : 100%;
+                height   : 100%;
+                margin   : 0;
+                overflow : hidden;
+            }
+
+            body
+            {
+                background : #000;
+                font       : clamp(16px, 2.25vmin, 30px)/1.2 "Times New Roman", Times, serif;
+                color      : #111;
+            }
+
+            #scene
+            {
+                position : fixed;
+                inset    : 0;
+            }
+
+            #game
+            {
+                display         : block;
+                width           : 100%;
+                height          : 100%;
+                image-rendering : pixelated;
+            }
+
+            button
+            {
+                border       : 1px solid #222;
+                border-radius: 0;
+                background   : #fff;
+                color        : #111;
+                padding      : 6px 10px;
+                min-height   : 40px;
+                font         : inherit;
+                cursor       : pointer;
+                touch-action : manipulation;
+            }
+
+            button:hover, button:focus-visible
+            {
+                background : #eee;
+            }
+
+            button:focus-visible
+            {
+                outline        : 2px solid #222;
+                outline-offset : 2px;
+            }
+
+            #stats, #line, #ticket, #turn_help, #flash, .label
+            {
+                background : #fff;
+                color      : #111;
+                border     : 1px solid #222;
+                padding    : 6px 10px;
+            }
+
+            #stats, #tools
+            {
+                position : absolute;
+                top      : max(1.8%, env(safe-area-inset-top));
+                margin   : 0;
+                z-index  : 2;
+                font     : clamp(14px, 1.85vmin, 23px)/1.2 "Times New Roman", Times, serif;
+            }
+
+            #stats
+            {
+                left           : max(2%, env(safe-area-inset-left));
+                max-width      : calc(100% - 180px);
+                pointer-events : none;
+            }
+
+            #tools
+            {
+                right   : max(2%, env(safe-area-inset-right));
+                display : flex;
+                gap     : 6px;
+            }
+
+            #flash
+            {
+                position       : absolute;
+                top            : 12%;
+                left           : 50%;
+                transform      : translateX(-50%);
+                width          : max-content;
+                max-width      : calc(100% - 20px);
+                text-align     : center;
+                margin         : 0;
+                pointer-events : none;
+            }
+
+            #targets
+            {
+                position       : absolute;
+                inset          : 0;
+                pointer-events : none;
+            }
+
+            .person
+            {
+                position        : absolute;
+                transform       : translateX(-50%);
+                display         : flex;
+                flex-direction  : column;
+                align-items     : center;
+                justify-content : flex-end;
+                border          : 0;
+                background      : transparent;
+                padding         : 0;
+                text-align      : center;
+                line-height     : 1.1;
+                font-size       : clamp(16px, 2.2vmin, 28px);
+            }
+
+            button.person
+            {
+                pointer-events : auto;
+            }
+
+            button.person:hover, button.person:focus-visible
+            {
+                background : transparent;
+            }
+
+            .person .label
+            {
+                display        : flex;
+                flex-direction : column;
+                align-items    : center;
+                max-width      : 100%;
+                padding        : 4px 6px;
+                overflow-wrap  : anywhere;
+            }
+
+            .person small
+            {
+                display    : block;
+                max-width  : 100%;
+                font-size  : clamp(12px, 1.65vmin, 20px);
+                margin-top : 3px;
+            }
+
+            .chosen .name
+            {
+                text-decoration       : underline;
+                text-underline-offset : .12em;
+            }
+
+            .chosen .label
+            {
+                outline : 2px solid #222;
+            }
+
+            .urgent small
+            {
+                color : #9b1818;
+            }
+
+            .person.paper
+            {
+                justify-content : center;
+                background      : #fff;
+                border          : 1px solid #222;
+                padding         : 6px 8px;
+                min-height      : 64px;
+                font-size       : clamp(16px, 2.1vmin, 26px);
+            }
+
+            .person.paper:hover, .person.paper:focus-visible
+            {
+                background : #eee;
+            }
+
+            .paper .label
+            {
+                border     : 0;
+                outline    : 0;
+                padding    : 0;
+                background : transparent;
+            }
+
+            .paper.chosen
+            {
+                outline : 2px solid #222;
+            }
+
+            #controls
+            {
+                position       : absolute;
+                left           : max(2%, env(safe-area-inset-left));
+                right          : max(2%, env(safe-area-inset-right));
+                bottom         : max(3.5%, env(safe-area-inset-bottom));
+                display        : grid;
+                justify-items  : center;
+                gap            : clamp(4px, 0.8vh, 10px);
+                text-align     : center;
+                pointer-events : none;
+            }
+
+            #line, #ticket, #turn_help
+            {
+                margin         : 0;
+                max-width      : 100%;
+                overflow-wrap  : anywhere;
+            }
+
+            #line
+            {
+                max-width : min(42em, 100%);
+            }
+
+            #ticket
+            {
+                white-space : pre-line;
+                font-size   : clamp(16px, 2.1vmin, 26px);
+            }
+
+            #turn_help
+            {
+                padding   : 3px 8px;
+                font-size : clamp(12px, 1.6vmin, 19px);
+            }
+
+            #line:empty, #ticket:empty, #stats:empty, #flash:empty, #buttons:empty
+            {
+                display : none;
+            }
+
+            #buttons
+            {
+                display         : flex;
+                flex-wrap       : wrap;
+                align-items     : center;
+                justify-content : center;
+                gap             : 6px;
+            }
+
+            #buttons button, #resume
+            {
+                pointer-events : auto;
+            }
+
+            #buttons button
+            {
+                font-size : clamp(16px, 2.4vmin, 30px);
+            }
+
+            #turn
+            {
+                position  : absolute;
+                right     : max(2%, env(safe-area-inset-right));
+                bottom    : max(3.5%, env(safe-area-inset-bottom));
+                font-size : clamp(16px, 2.1vmin, 28px);
+            }
+
+            #scene:not([data-menu]) #controls
+            {
+                left  : 15%;
+                right : 15%;
+            }
+
+            #scene[data-menu] #controls
+            {
+                bottom : max(6%, env(safe-area-inset-bottom));
+            }
+
+            #scene[data-menu] #buttons button, #resume
+            {
+                font-size : clamp(24px, 3.6vmin, 48px);
+            }
+
+            #resume
+            {
+                position  : absolute;
+                left      : 50%;
+                top       : 50%;
+                transform : translate(-50%, -50%);
+            }
+
+            #scene[data-paused] :is(#stats, #targets, #controls, #flash, #turn)
+            {
+                visibility : hidden;
+            }
+
+            [hidden]
+            {
+                display : none !important;
+            }
+
+            /* aim for the yellow part */
+            #timing
+            {
+                position   : relative;
+                width      : min(300px, 68vw);
+                height     : 14px;
+                border     : 1px solid #222;
+                background : #222;
+            }
+
+            #zone, #needle
+            {
+                position : absolute;
+                top      : 0;
+                bottom   : 0;
+            }
+
+            #zone
+            {
+                background : #ffda10;
+            }
+
+            #needle
+            {
+                top        : -5px;
+                bottom     : -5px;
+                width      : 5px;
+                background : #fff;
+                border     : 1px solid #222;
+                transform  : translateX(-50%);
+            }
+
+            @media (max-width: 720px)
+            {
+                #scene:not([data-menu]) #controls
+                {
+                    left   : 5px;
+                    right  : 5px;
+                    bottom : max(52px, calc(env(safe-area-inset-bottom) + 48px));
+                }
+
+                #turn
+                {
+                    bottom : max(1%, env(safe-area-inset-bottom));
+                }
+            }
+
+            @media (max-width: 600px)
+            {
+                #stats
+                {
+                    max-width : calc(100% - 150px);
+                }
+
+                #tools
+                {
+                    gap : 3px;
+                }
+
+                #tools button
+                {
+                    padding-inline : 6px;
+                }
+
+                #controls
+                {
+                    left  : 4px;
+                    right : 4px;
+                }
+            }
+
+            @media (max-height: 500px)
+            {
+                #controls
+                {
+                    bottom : 1%;
+                    gap    : 3px;
+                }
+
+                #tools, #stats
+                {
+                    top : 2px;
+                }
+
+                #buttons button
+                {
+                    min-height : 32px;
+                }
+            }
+            .food-art
+            {
+                display : block;
+                width : 110px;
+                max-width : 100%;
+                height : 76px;
+                margin : 3px auto;
+                image-rendering : pixelated;
+            }
+        </style>
+    </head>
+    <!-- ///////////////////////////////////// -->
+
+    <!-- BOD -->
+    <!-- ///////////////////////////////////// -->
+    <body>
+        <main id = "scene">
+            <canvas id = "game" width = "1920" height = "1080" aria-label = "Diner exterior"></canvas>
+            <p id = "stats"></p>
+            <div id = "tools">
+                <button id = "sound" type = "button" aria-pressed = "true">Sound on</button>
+                <button id = "pause" type = "button" hidden>Pause</button>
+            </div>
+            <p id = "flash" role = "status"></p>
+            <div id = "targets"></div>
+            <div id = "controls">
+                <p id = "line" aria-live = "polite"></p>
+                <p id = "ticket"></p>
+
+                <div id = "timing" aria-label = "Throw timing" hidden>
+                    <span id = "zone"></span>
+                    <span id = "needle"></span>
+                </div>
+                <div id = "buttons"></div>
+                <p id = "turn_help" hidden>Actions cost 1 turn · Looking around is free</p>
+            </div>
+            <button id = "turn" type = "button" hidden></button>
+            <button id = "resume" type = "button" hidden>Resume</button>
+        </main>
+
+        <!-- ///////////////////////////////////// -->
+        <script>
+            //vars
+            //----------------------------------------------------->
+            const canvas      = document.getElementById('game');
+            const c           = canvas.getContext('2d');
+            const buttons     = document.getElementById('buttons');
+            const targets     = document.getElementById('targets');
+            const turn_button = document.getElementById('turn');
+            const order_text  = document.getElementById('ticket');
+            const scene       = document.getElementById('scene');
+
+            const counter_y = 744;
+            let   room_width = 1920;
+            let   turn_number = 0;
+            let   departures  = [];
+            let   patron_tags = [];
+            let   door_open   = 0;
+            let   door_hold   = 0;
+            let   flash_timer;
+
+            let   frame     = 0;
+            let   paused    = false;
+            let   last_time = 0;
+            const speed     = 2; //seconds animate the room; actions advance the shift
+
+            class MODE
+            {
+                static startup   = 0;
+                static title     = 1;
+                static game      = 2;
+                static game_over = 3;
+                static minigame  = 4;
+            }
+
+            let   gameMODE  = MODE.startup;
+            let   facing    = 'diner';
+            let   seen_chef = false;
+
+            //audio
+            let ac;
+            let   ab           = {};
+            let   muted        = false;
+            let   last_cursor  = 0;
+
+            const media = {
+                "added_points": "assets/audio/added_points.mp3",
+                "bar": "assets/items/bar.png",
+                "booth_l": "assets/items/booth_l.png",
+                "booth_r": "assets/items/booth_r.png",
+                "door": "assets/items/door.png",
+                "lot_front": "assets/backgrounds/lot_front.png",
+                "music": "assets/audio/music.mp3",
+                "outside": "assets/backgrounds/outside.png",
+                "pass_counter": "assets/items/pass_counter.png",
+                "patricia_annoyed": "assets/characters/patricia_annoyed.png",
+                "patricia_body": "assets/characters/patricia_body.png",
+                "patricia_head": "assets/characters/patricia_head.png",
+                "sign": "assets/items/sign.png",
+                "table": "assets/items/table.png",
+                "wall_diner": "assets/backgrounds/wall_diner.png",
+                "wall_kitchen": "assets/backgrounds/wall_kitchen.png",
+                "window": "assets/items/window.png",
+                "sky": "assets/backgrounds/sky.png",
+                "lot_fight": "assets/backgrounds/lot_fight.png",
+                "patricia_sitting": "assets/characters/patricia_sitting.png",
+                "emo": "assets/characters/Emo_base.png",
+                "cowboy": "assets/characters/Cowboy_base.png",
+                "chef": "assets/characters/Chef_Sketch.png",
+                "burger": "assets/items/Burger.png",
+                "fries": "assets/items/Fries.png",
+                "coffee": "assets/items/Black Coffee.png",
+                "iced_tea": "assets/items/Iced Tea.png",
+                "milkshake": "assets/items/Milkshake.png"
+            };
+            const image_files = ["bar", "booth_l", "booth_r", "door", "lot_front", "outside", "pass_counter", "patricia_annoyed", "patricia_body", "patricia_head", "sign", "table", "wall_diner", "wall_kitchen", "window", "sky", "lot_fight", "patricia_sitting", "emo", "cowboy", "chef", "burger", "fries", "coffee", "iced_tea", "milkshake"];
+
+            const img = {};
+
+            //every head and body sits on the SAME 832 x 1024 page
+            //the name tag tells us who's who until there are more sprites
+            const patricia = {
+                body    : 'patricia_body',
+                head    : 'patricia_head',
+                annoyed : 'patricia_annoyed',
+                sitting : 'patricia_sitting'
+            };
+
+            const patrons = [
+                {name: 'Emo Boy', sprite: {base: 'emo', box: [471, 924, 2516, 3841]}, voice: 'Cue_Customer1', extra_turns: 2},
+                {name: 'Patricia', sprite: patricia, voice: 'Cue_Customer2', extra_turns: 1},
+                {name: 'Cowboy', sprite: {base: 'cowboy', box: [467, 851, 2530, 3944]}, voice: 'Cue_Customer3', extra_turns: 0}
+            ];
+
+            const burgers = ['Burger', 'Fries', 'Black coffee', 'Iced tea', 'Milkshake'];
+            const food_sprites = [
+                {image: 'burger', box: [390, 420, 675, 555]},
+                {image: 'fries', box: [345, 690, 735, 225]},
+                {image: 'coffee', box: [510, 360, 480, 690]},
+                {image: 'iced_tea', box: [540, 270, 450, 750]},
+                {image: 'milkshake', box: [585, 240, 345, 810]}
+            ];
+            let service_line = '';
+            //----------------------------------------------------->
+
+            function food_art(index)
+            {
+                let picture = document.createElement('canvas');
+                picture.className = 'food-art';
+                picture.width = 180;
+                picture.height = 120;
+                let context = picture.getContext('2d');
+                let item = food_sprites[index];
+                let box = item.box;
+                let scale = Math.min(164 / box[2], 106 / box[3]);
+                context.imageSmoothingEnabled = false;
+                context.drawImage(img[item.image], ...box, (180 - box[2] * scale) / 2, (120 - box[3] * scale) / 2, box[2] * scale, box[3] * scale);
+                return picture;
+            }
+
+            /* BUTTONS AND TICKETS */
+            //----------------------------------------------------->
+            function by_id(id)
+            {
+                return document.getElementById(id);
+            }
+
+            function at_work()
+            {
+                return gameMODE == MODE.game || gameMODE == MODE.minigame;
+            }
+
+            function button(label, on_click)
+            {
+                let btn = document.createElement('button');
+                btn.type        = 'button';
+                btn.textContent = label;
+                btn.onclick     = on_click;
+                buttons.appendChild(btn);
+            }
+
+            function say(text)
+            {
+                by_id('line').textContent = text;
+            }
+
+            function flash(text)
+            {
+                clearTimeout(flash_timer);
+                by_id('flash').textContent = text;
+
+                flash_timer = setTimeout(() =>
+                {
+                    by_id('flash').textContent = '';
+                }, 1800);
+            }
+
+            function name_tag(x, bottom, width, height, label, on_click)
+            {
+                //the hit area sits right over the drawing. same units as the canvas
+                let tag;
+                if(on_click)
+                {
+                    tag = document.createElement('button');
+                    tag.type    = 'button';
+                    tag.onclick = on_click;
+                }else
+                {
+                    tag = document.createElement('span');
+                }
+
+                tag.className    = 'person';
+                tag.style.left   = (100 * x / room_width) + '%';
+                let normal_bottom = (100 - 100 * bottom / canvas.height) + '%';
+                tag.style.bottom = 'max(' + normal_bottom + ', var(--controls-space, 0px))';
+                tag.style.width  = (100 * width / room_width) + '%';
+                tag.style.height = (100 * height / canvas.height) + '%';
+
+                let name = document.createElement('span');
+                name.className   = 'name';
+                name.textContent = label;
+                let panel = document.createElement('span');
+                panel.className = 'label';
+                panel.appendChild(name);
+                tag.appendChild(panel);
+                targets.appendChild(tag);
+                return tag;
+            }
+
+            function turn_around()
+            {
+                if(paused || !at_work() || turn_button.hidden)
+                {
+                    return;
+                }
+                service_line = '';
+                if(facing == 'diner')
+                {
+                    facing = 'kitchen';
+                    play_AUDIO('Cue_FoleyKitchen');  //turn to the window
+                    if(!seen_chef)
+                    {
+                        play_AUDIO('Cue_ChefAppear');
+                    }
+                    seen_chef = true;
+                }else
+                {
+                    facing = 'diner';
+                    play_AUDIO('Cue_FoleyDiner');
+                }
+                refresh();
+            }
+
+            function refresh()
+            {
+                buttons.replaceChildren();
+                targets.replaceChildren();
+                patron_tags = [];
+                by_id('turn_help').hidden = !at_work();
+                by_id('turn_help').textContent = gameMODE == MODE.minigame ? 'The whole fight costs 1 turn' : 'Actions cost 1 turn · Looking around is free';
+                order_text.textContent = '';
+                say('');
+                turn_button.hidden      = true;
+                by_id('pause').hidden   = !at_work() || paused;
+                by_id('stats').textContent = '';
+                scene.toggleAttribute('data-menu', !at_work());
+                by_id('timing').hidden = true;
+
+
+                if(gameMODE == MODE.title)
+                {
+                    show_title();
+                }else if(at_work())
+                {
+                    show_game();
+                }else if(gameMODE == MODE.game_over)
+                {
+                    show_end();
+                }
+
+                if(facing == 'diner')
+                {
+                    turn_button.textContent = 'Kitchen →';
+                    turn_button.setAttribute('aria-label', 'Turn to kitchen');
+                }else
+                {
+                    turn_button.textContent = '← Counter';
+                    turn_button.setAttribute('aria-label', 'Turn to patrons');
+                }
+                //on a short screen, keep the names just above any wrapped action text
+                let controls_top = by_id('controls').getBoundingClientRect().top;
+                let space        = Math.ceil(canvas.clientHeight - controls_top + 8);
+                targets.style.setProperty('--controls-space', space + 'px');
+                for(let part of patron_tags)
+                {
+                    position_actor_tag(part.tag, part.actor);
+                }
+
+                canvas.setAttribute('aria-label', scene_name());
+                draw();
+            }
+
+            function set_pause(value)
+            {
+                if(!at_work() || paused == value)
+                {
+                    return;
+                }
+                paused    = value;
+                last_time = performance.now();
+                scene.toggleAttribute('data-paused', paused);
+                by_id('controls').inert = paused;
+                targets.inert           = paused;
+                by_id('resume').hidden  = !paused;
+                by_id('pause').hidden   = paused;
+                sync_music();
+
+                if(paused)
+                {
+                    by_id('resume').focus();
+                }else
+                {
+                    by_id('pause').focus();
+                }
+            }
+
+            function start_shift()
+            {
+                open_audio();
+                gameMODE     = MODE.game;
+                facing       = 'diner';
+                paused       = false;
+                scene.removeAttribute('data-paused');
+                by_id('controls').inert = false;
+                targets.inert = false;
+                by_id('resume').hidden = true;
+                seen_chef    = false;
+                if(ab.music)
+                {
+                    ab.music.currentTime = 0;
+                }
+                last_time    = performance.now();
+                clearTimeout(flash_timer);
+                by_id('flash').textContent = '';
+                play_AUDIO('Cue_BG');    //the one loop for the whole shift
+                reset_shift();
+                refresh();
+            }
+
+            function finish_shift()
+            {
+                gameMODE = MODE.game_over;
+                clearTimeout(flash_timer);
+                by_id('flash').textContent = '';
+                play_AUDIO('Cue_Exit');
+                sync_music();
+                refresh();
+            }
+
+            /* SPRITES AND ROOMS */
+            //----------------------------------------------------->
+            function file_url(name)
+            {
+                return media[name];
+            }
+
+            function fit_room()
+            {
+                //1920 x 1080 at 16:9. keep the sprites in proportion on other screens
+                room_width = canvas.height * canvas.clientWidth / Math.max(1, canvas.clientHeight);
+                c.setTransform(canvas.width / room_width, 0, 0, 1, 0, 0);
+                refresh();
+            }
+
+            function layer(name, x, y, w, h)
+            {
+                let sprite = img[name];
+                if(sprite && sprite.naturalWidth)
+                {
+                    c.drawImage(sprite, x, y, w, h);
+                }
+            }
+
+            function tiles(name, size, y)
+            {
+                let art = img[name];
+                if(!art || !art.naturalWidth)
+                {
+                    return;
+                }
+                //snap joins to canvas pixels and overlap one pixel to close hairline gaps
+                let scale = canvas.width / room_width;
+                let step  = Math.round(size * scale);
+                let first = Math.round((canvas.width - step) / 2) % step;
+                if(first > 0)
+                {
+                    first -= step;
+                }
+                for(let x = first; x < canvas.width; x += step)
+                {
+                    c.drawImage(art, x / scale, y, (step + 1) / scale, size);
+                }
+            }
+
+            function draw_outside()
+            {
+                tiles('lot_front', 1180, -75);
+
+                let size   = Math.min(900, room_width * 0.96);
+                let middle = room_width / 2;
+                if(room_width > 1000)
+                {
+                    middle += 70;
+                    layer('sign', middle - size * 1.03, 225, 530, 530);
+                }
+                layer('outside', middle - size / 2, 860 - size, size, size);
+            }
+
+            function booth_size()
+            {
+                return Math.min(300, room_width * (room_width < 900 ? 0.28 : 0.35));
+            }
+
+            function booth_centers()
+            {
+                return room_width < 900 ? [room_width * 0.20, room_width * 0.80] : [room_width * 0.16, room_width * 0.84];
+            }
+
+            function door_bounds()
+            {
+                let size = Math.min(490, room_width * 0.74);
+                return {
+                    size : size,
+                    x    : room_width * 0.62 - size / 2,
+                    y    : 640 - size * 0.84
+                };
+            }
+
+            function draw_door()
+            {
+                let door = door_bounds();
+                layer('door', door.x, door.y, door.size, door.size);
+                if(door_open <= 0 || !img.door)
+                {
+                    return;
+                }
+                let unit  = door.size / 300;
+                let left  = door.x + 88 * unit;
+                let top   = door.y + 67 * unit;
+                let width = 133 * unit;
+                let leaf  = width / 2 * (1 - door_open * 0.92);
+                //the two leaves swing apart inside the original frame
+                c.fillStyle = '#182b39';
+                c.fillRect(left, top, width, 183 * unit);
+                c.drawImage(img.door, 88, 67, 66, 183, left, top, leaf, 183 * unit);
+                c.drawImage(img.door, 155, 67, 66, 183, left + width - leaf, top, leaf, 183 * unit);
+            }
+
+            function draw_diner()
+            {
+                tiles('wall_diner', 940, -96);
+                draw_door();
+                let booth = booth_size();
+                for(let center of booth_centers())
+                {
+                    layer('booth_l', center - booth * 0.94, 685 - booth, booth, booth);
+                    layer('booth_r', center - booth * 0.10, 685 - booth, booth, booth);
+                }
+            }
+
+            function draw_tables()
+            {
+                let booth = booth_size();
+                for(let center of booth_centers())
+                {
+                    layer('table', center - booth * 0.52, 713 - booth, booth, booth);
+                }
+            }
+
+            function new_actor(type, table, counter = 0.5, count = 1)
+            {
+                return {type: type, table: table, counter: counter, count: count,
+                        motion: 'table', time: 0, angry: false};
+            }
+
+            function table_pose(actor)
+            {
+                let booth = booth_size();
+                let right = actor.table % 2 == 1;
+                let side  = actor.table < 2 ? (right ? 1 : -1) : (right ? -1 : 1);
+                return {
+                    x      : booth_centers()[right ? 1 : 0] + side * booth * 0.30,
+                    y      : 685 - booth * 0.25,
+                    height : booth * 0.78,
+                    flip   : side > 0
+                };
+            }
+
+            function actor_pose(actor)
+            {
+                let table  = table_pose(actor);
+                let height = person_height(actor.count);
+                let front  = {x: room_width * actor.counter, y: counter_y + height * 0.15, height: height};
+                if(actor.motion == 'table')
+                {
+                    return table;
+                }
+                if(actor.motion == 'counter')
+                {
+                    return front;
+                }
+                let from = table;
+                let to   = front;
+                let step = Math.min(1, actor.time / 1.1);
+                if(actor.motion == 'leaving')
+                {
+                    let door = door_bounds();
+                    from = {x: actor.from.x * room_width, y: actor.from.y,
+                            height: Math.min(actor.from.height, person_height(actor.count))};
+                    to   = {x: door.x + door.size * 0.515, y: door.y + door.size * 0.84,
+                            height: door.size * 0.55};
+                    step = Math.min(1, actor.time / 1.5);
+                }
+                let blend = step * step * (3 - 2 * step);
+                return {
+                    x      : from.x + (to.x - from.x) * blend,
+                    y      : from.y + (to.y - from.y) * blend - Math.sin(step * Math.PI * 8) * 3 * (1 - step),
+                    height : from.height + (to.height - from.height) * blend
+                };
+            }
+
+            function approach_actor(actor)
+            {
+                actor.motion = 'approach';
+                actor.time   = 0;
+            }
+
+            function depart_actor(actor, angry = false)
+            {
+                let pose = actor_pose(actor);
+                actor.from   = {x: pose.x / room_width, y: pose.y, height: pose.height};
+                actor.motion = 'leaving';
+                actor.time   = 0;
+                actor.angry  = angry;
+                departures.push(actor);
+            }
+
+            function draw_actor(actor)
+            {
+                let pose = actor_pose(actor);
+                c.save();
+                if(actor.motion == 'leaving')
+                {
+                    c.globalAlpha = Math.max(0, Math.min(1, (2.0 - actor.time) / 0.45));
+                }
+                if(actor.motion == 'table')
+                {
+                    let width = pose.height * 832 / 1024;
+                    c.translate(pose.x, pose.y);
+                    c.scale(pose.flip ? -1 : 1, 1);
+                    let sprite = patrons[actor.type].sprite;
+                    if(sprite.sitting)
+                    {
+                        layer(sprite.sitting, -width / 2, -pose.height, width, pose.height);
+                    }else
+                    {
+                        draw_person(actor.type, 0, 0, pose.height, false);
+                    }
+                }else
+                {
+                    draw_person(actor.type, pose.x, pose.y, pose.height, actor.angry);
+                }
+                c.restore();
+            }
+
+            function draw_room(actors)
+            {
+                draw_diner();
+                for(let actor of actors)
+                {
+                    if(actor.motion == 'table')
+                    {
+                        draw_actor(actor);
+                    }
+                }
+                draw_tables();
+                let walking = actors.filter(actor => actor.motion != 'table').concat(departures);
+                walking.sort((a, b) => actor_pose(a).y - actor_pose(b).y);
+                for(let actor of walking)
+                {
+                    draw_actor(actor);
+                }
+                draw_counter('bar');
+            }
+
+            function position_actor_tag(tag, actor)
+            {
+                let pose   = actor_pose(actor);
+                let width  = Math.min(room_width / actor.count * 0.94, Math.max(160, pose.height * 0.84));
+                let x      = Math.max(width / 2, Math.min(room_width - width / 2, pose.x));
+                let bottom = actor.motion == 'table' ? pose.y + 40 : Math.min(counter_y + 50, pose.y + 25);
+                if(actor.motion == 'table' && actor.table >= 2)
+                {
+                    bottom = pose.y - pose.height + 6;
+                }
+                tag.style.left   = (100 * x / room_width) + '%';
+                tag.style.width  = (100 * width / room_width) + '%';
+                tag.style.height = (100 * pose.height * 0.88 / canvas.height) + '%';
+                tag.style.bottom = 'max(' + (100 - 100 * bottom / canvas.height) + '%, var(--controls-space, 0px))';
+            }
+
+            function update_room(dt, actors)
+            {
+                //only the artwork uses seconds; service, patience and cooking use turns
+                for(let actor of actors)
+                {
+                    if(actor.motion == 'approach')
+                    {
+                        actor.time += dt;
+                        if(actor.time >= 1.1)
+                        {
+                            actor.motion = 'counter';
+                        }
+                    }
+                }
+                door_hold = Math.max(0, door_hold - dt);
+                for(let actor of departures)
+                {
+                    actor.time += dt;
+                    if(actor.time >= 1.05 && actor.time < 2.0)
+                    {
+                        if(door_hold == 0 && door_open == 0)
+                        {
+                            play_AUDIO('Cue_DoorOpen');
+                        }
+                        door_hold = 0.35;
+                    }
+                }
+                departures = departures.filter(actor => actor.time < 2.0);
+                let was_open = door_open;
+                door_open = Math.max(0, Math.min(1, door_open + (door_hold > 0 ? dt * 5 : -dt * 3)));
+                if(was_open > 0 && door_open == 0)
+                {
+                    play_AUDIO('Cue_DoorClose');
+                }
+                for(let part of patron_tags)
+                {
+                    position_actor_tag(part.tag, part.actor);
+                }
+            }
+
+            function reset_room()
+            {
+                turn_number = 0;
+                service_line = '';
+                departures  = [];
+                patron_tags = [];
+                door_open   = 0;
+                door_hold   = 0;
+            }
+
+            function person_height(seat_count)
+            {
+                //three people still fit side by side when the screen gets narrow
+                return Math.min(740, room_width / seat_count * 1.24);
+            }
+
+            function draw_person(type, x, floor_y, height, annoyed)
+            {
+                let sprite = patrons[type].sprite;
+                if(sprite.base)
+                {
+                    let box = sprite.box;
+                    let width = height * box[2] / box[3];
+                    c.save();
+                    c.imageSmoothingEnabled = true;
+                    c.drawImage(img[sprite.base], ...box, x - width / 2, floor_y - height, width, height);
+                    c.restore();
+                    return;
+                }
+                let width  = height * 832 / 1024;
+                let left   = Math.round(x - width / 2);
+                let top    = Math.round(floor_y - height);
+                let head   = sprite.head;
+
+                if(annoyed)
+                {
+                    head = sprite.annoyed;
+                }
+                layer(sprite.body, left, top, width, height);
+                layer(head, left, top, width, height);
+            }
+
+            function draw_counter(name)
+            {
+                let art = img[name];
+                if(!art || !art.naturalWidth)
+                {
+                    return;
+                }
+                //the middle strip makes one continuous counter, without repeated end borders
+                c.drawImage(art, 3, 129, 294, 126, 0, counter_y, room_width, canvas.height - counter_y);
+            }
+
+            function block(label, x, y, w, h, color)
+            {
+                //little stand-ins until we get a chef, a burger and a glass of water
+                c.fillStyle = color;
+                c.fillRect(x - w / 2, y - h, w, h);
+                c.strokeStyle  = '#160b10';
+                c.lineWidth    = 5;
+                c.strokeRect(x - w / 2, y - h, w, h);
+                c.font         = Math.min(32, Math.round(h * 0.56)) + 'px Times New Roman, Times, serif';
+                c.textAlign    = 'center';
+                c.textBaseline = 'middle';
+                c.fillStyle    = '#fff';
+                c.fillText(label, x, y - h / 2);
+            }
+
+            function draw_kitchen()
+            {
+                tiles('wall_kitchen', 970, -85);
+                draw_counter('pass_counter');
+
+                let width  = Math.min(1210, room_width * 0.97);
+                let height = width * 0.68;
+                let x      = (room_width - width) / 2;
+                let y      = 390 - height * 0.45;
+                let chef   = Math.min(205, width * 0.22);
+
+                c.fillStyle = '#29344e';
+                c.fillRect(x + width * 0.016, y + height * 0.144, width * 0.968, height * 0.611);
+                c.save();
+                c.beginPath();
+                c.rect(x + width * 0.016, y + height * 0.144, width * 0.968, height * 0.611);
+                c.clip();
+                c.imageSmoothingEnabled = true;
+                let chef_h = height * 0.60;
+                let chef_w = chef_h * 3829 / 2583;
+                c.drawImage(img.chef, 71, 13, 3829, 2583, room_width / 2 - chef_w / 2, y + height * 0.75 - chef_h, chef_w, chef_h);
+                c.restore();
+                layer('window', x, y, width, height);
+            }
+
+            function draw()
+            {
+                c.imageSmoothingEnabled = false;
+                c.fillStyle             = '#101824';
+                c.fillRect(0, 0, room_width, canvas.height);
+                if(gameMODE == MODE.title || gameMODE == MODE.startup || gameMODE == MODE.game_over)
+                {
+                    draw_outside();
+                }else
+                {
+                    draw_shift();
+                }
+            }
+            //----------------------------------------------------->
+
+            /* SOUND */
+            //----------------------------------------------------->
+            function open_audio()
+            {
+                //the first click opens audio; media elements also work from file://
+                if(!ac)
+                {
+                    let AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if(AudioContext)
+                    {
+                        ac = new AudioContext();
+                    }
+                }
+                if(!ab.music)
+                {
+                    load_audioFILE('added_points', file_url('added_points'));
+                    load_audioFILE('music', file_url('music'));
+                }
+                if(ac && ac.state == 'suspended')
+                {
+                    ac.resume().catch(err => console.warn('audio is waiting for a click', err.message));
+                }
+            }
+
+            function load_audioFILE(name, url)
+            {
+                let audio = new Audio(url);
+                audio.preload = 'auto';
+                audio.addEventListener('error', () => console.warn("can't load audio --> " + name));
+                ab[name] = audio;
+                if(name == 'music')
+                {
+                    audio.loop   = true;
+                    audio.volume = 0.31;
+                }
+            }
+
+            function sync_music()
+            {
+                let music = ab.music;
+                if(!music)
+                {
+                    return;
+                }
+                if(at_work() && !muted && !paused)
+                {
+                    if(music.paused)
+                    {
+                        music.play().catch(err => console.warn('music is waiting for a click', err.message));
+                    }
+                }else
+                {
+                    music.pause();
+                }
+            }
+
+            function beep(hz, length, wait = 0, volume = 0.045, shape = 'sine')
+            {
+                let   start = ac.currentTime + wait;
+                let   tone  = ac.createOscillator();
+                let   gain  = ac.createGain();
+                tone.type            = shape;
+                tone.frequency.value = hz;
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+                tone.connect(gain);
+                gain.connect(ac.destination);
+                tone.start(start);
+                tone.stop(start + length + 0.01);
+            }
+
+            function play_AUDIO(name, kind)
+            {
+                if(name == 'Cue_BG')
+                {
+                    sync_music();
+                    return;
+                }
+                if(!ac || muted || paused)
+                {
+                    return;
+                }
+
+                //voices are just little blips for now. Cue_PhoneChatter is parked until there's a phone scene
+                const voices = {
+                    Cue_Protag       : 310,
+                    Cue_Chef         : 155,
+                    Cue_PhoneChatter : 710,
+                    Cue_Customer1    : 205,
+                    Cue_Customer2    : 355,
+                    Cue_Customer3    : 235,
+                    Cue_Customer4    : 285,
+                    Cue_Customer5    : 185
+                };
+                if(voices[name])
+                {
+                    beep(voices[name], 0.075, 0, 0.044, 'triangle');
+                    beep(voices[name] * 1.12, 0.065, 0.075, 0.035, 'triangle');
+                    return;
+                }
+
+                switch(name)
+                {
+                    case 'Cue_Cursor':
+                        beep(540, 0.027, 0, 0.017);
+                        break;
+                    case 'Cue_OK':
+                        if(kind == 'bell')
+                        {
+                            beep(1180, 0.28);
+                            beep(1770, 0.18, 0.012, 0.023);
+                        }else
+                        {
+                            beep(610, 0.070);
+                        }
+                        break;
+                    case 'Cue_NG':
+                        beep(130, 0.14, 0, 0.055, 'triangle');
+                        break;
+                    case 'Cue_Enter':
+                        beep(690, 0.12);
+                        beep(870, 0.13, 0.085);
+                        break;
+                    case 'Cue_Exit':
+                        beep(320, 0.12);
+                        beep(225, 0.12, 0.08);
+                        break;
+                    case 'Cue_DoorOpen':
+                        beep(150, 0.13, 0, 0.025, 'triangle');
+                        beep(1320, 0.26, 0.04, 0.04);
+                        beep(1760, 0.22, 0.10, 0.024);
+                        break;
+                    case 'Cue_DoorClose':
+                        beep(95, 0.12, 0, 0.055, 'triangle');
+                        beep(440, 0.06, 0.045, 0.018);
+                        break;
+                    case 'Cue_FoleyDiner':
+                        beep(810, 0.08, 0, 0.022);
+                        break;
+                    case 'Cue_FoleyKitchen':
+                        beep(420, 0.08, 0, 0.028, 'triangle');
+                        break;
+                    case 'Cue_FoleyOutdoors':
+                        beep(170, 0.22, 0, 0.025);
+                        break;
+                    case 'Cue_CrowdMumble':
+                        beep(115, 0.17, 0, 0.025, 'triangle');
+                        break;
+                    case 'Cue_DishSubmission':
+                        beep(530, 0.12);
+                        beep(760, 0.09, 0.05, 0.03);
+                        break;
+                    case 'Cue_GoodFoodJingle':
+                        beep(520, 0.13);
+                        beep(780, 0.18, 0.10);
+                        break;
+                    case 'Cue_BadFoodJingle':
+                        beep(310, 0.13);
+                        beep(165, 0.21, 0.10);
+                        break;
+                    case 'Cue_ChefAppear':
+                        beep(180, 0.08);
+                        beep(360, 0.10, 0.07);
+                        break;
+                    case 'Cue_Completion':
+                        //ADDEDPOINTS.mp3 from the DES 3090 template, when a check gets paid
+                        if(ab.added_points)
+                        {
+                            let sample = ab.added_points.cloneNode();
+                            sample.play().catch(err => console.warn('points audio is waiting for a click', err.message));
+                        }else
+                        {
+                            beep(920, 0.16);
+                        }
+                        break;
+                }
+            }
+            //----------------------------------------------------->
+
+            /* THE COUNTER RUSH */
+            //----------------------------------------------------->
+            const checks_per_rush = 2;
+            const walkout_limit   = 3;
+            const cook_turns      = 2;
+            const favorites       = [[0, 3], [4, 1], [2, 0]];
+
+            let seats          = [null, null, null];
+            let selected_seat  = 0;
+            let grill          = null;
+            let grill_line     = [];
+            let tray           = null;
+            let served         = 0;
+            let walkouts       = 0;
+            let mistakes       = 0;
+            let score          = 0;
+            let rush           = 1;
+            let arrived        = 0;
+            let next_type      = -1;
+            let next_arrival   = 0;
+            let active_dispute = null;
+            let needle_time    = 0;
+            let end_pending    = false;
+
+            function seats_open()
+            {
+                return Math.min(3, rush);
+            }
+
+            function menu_size()
+            {
+                return burgers.length;
+            }
+
+            function seat_x(i)
+            {
+                return room_width * (i + 0.5) / seats_open();
+            }
+
+            function show_title()
+            {
+                say('Work one turn at a time. Take as long as you need to choose.');
+                button('Start arcade shift', start_shift);
+            }
+
+            function reset_shift()
+            {
+                reset_room();
+                seats          = [null, null, null];
+                selected_seat  = 0;
+                grill          = null;
+                grill_line     = [];
+                tray           = null;
+                served         = 0;
+                walkouts       = 0;
+                mistakes       = 0;
+                score          = 0;
+                rush           = 1;
+                arrived        = 0;
+                next_type      = -1;
+                active_dispute = null;
+                needle_time    = 0;
+                end_pending    = false;
+                seat_patron();
+            }
+
+            function arrival_gap()
+            {
+                return Math.max(3, 6 - Math.floor((rush - 1) / 2));
+            }
+
+            function seat_patron()
+            {
+                let seat = seats.slice(0, seats_open()).indexOf(null);
+                if(seat == -1)
+                {
+                    return false;
+                }
+                let types = Math.min(patrons.length, rush + 1);
+                let type  = next_type >= 0 ? next_type : arrived % types;
+                next_type = -1;
+                let favorite = favorites[type][Math.floor(arrived / types) % 2];
+                let patience = Math.max(18, 22 - Math.floor((rush - 1) / 2) + patrons[type].extra_turns);
+                let table    = [0, 1, 2, 3].find(place => !seats.some(item => item && item.actor.table == place));
+                arrived++;
+                seats[seat] = {
+                    id        : arrived,
+                    seat      : seat,
+                    type      : type,
+                    order     : Math.min(favorite, menu_size() - 1),
+                    called    : null,
+                    plate     : null,
+                    phase     : 'seated',
+                    patience  : patience,
+                    total     : patience,
+                    cooking   : 0,
+                    remake    : false,
+                    delivered : false,
+                    actor     : new_actor(type, table, (seat + 0.5) / seats_open(), seats_open())
+                };
+                if(!seats[selected_seat])
+                {
+                    selected_seat = seat;
+                }
+                next_arrival = arrival_gap();
+                play_AUDIO('Cue_Enter');
+                if(seats.filter(Boolean).length > 1)
+                {
+                    play_AUDIO('Cue_CrowdMumble');
+                }
+                return true;
+            }
+
+            function select_seat(i)
+            {
+                if(!seats[i] || paused || gameMODE == MODE.minigame || end_pending)
+                {
+                    return;
+                }
+                selected_seat = i;
+                play_AUDIO('Cue_OK');
+                refresh();
+            }
+
+            function scene_name()
+            {
+                if(!at_work())
+                {
+                    return 'Diner exterior';
+                }
+                if(gameMODE == MODE.minigame)
+                {
+                    return 'Parking lot / Check dispute';
+                }
+                return facing == 'diner' ? 'Dining room / Counter' : 'Kitchen / Service window';
+            }
+
+            function draw_shift()
+            {
+                if(gameMODE == MODE.minigame && active_dispute)
+                {
+                    tiles('sky', 1120, -35);
+                    tiles('lot_fight', 1120, -35);
+                    draw_person(active_dispute.type, room_width / 2, 795, person_height(1), true);
+                }else if(facing == 'diner')
+                {
+                    draw_room(seats.filter(Boolean).map(ticket => ticket.actor));
+                }else
+                {
+                    draw_kitchen();
+
+                }
+            }
+
+            function status_of(ticket)
+            {
+                switch(ticket.phase)
+                {
+                    case 'seated':  return 'At table';
+                    case 'waiting': return 'At counter';
+                    case 'written': return 'Ticket';
+                    case 'queued':  return 'Queued';
+                    case 'grill':   return 'Cooking: ' + ticket.cooking + ' turns';
+                    case 'ready':   return 'Ready';
+                    case 'tray':    return 'On tray';
+                    case 'dispute': return 'Angry · Settle dispute';
+                }
+            }
+
+            function chef_error_chance()
+            {
+                let pending = seats.filter(ticket => ticket && ['written', 'queued', 'grill', 'ready'].includes(ticket.phase)).length;
+                return Math.min(0.45, 0.06 + mistakes * 0.05 + Math.max(0, pending - 1) * 0.07 + (rush - 1) * 0.015);
+            }
+
+            function take_turn(new_grill = null)
+            {
+                if(paused || !at_work() || gameMODE == MODE.minigame || end_pending)
+                {
+                    return;
+                }
+                turn_number++;
+                service_line = '';
+                //an order gets two full cooking turns AFTER it is called
+                if(grill && grill != new_grill)
+                {
+                    grill.cooking--;
+                    if(grill.cooking <= 0)
+                    {
+                        let done = grill;
+                        let error = done.id != 1 && !done.remake && Math.random() < chef_error_chance();
+                        done.plate = error ? (done.called + 1) % burgers.length : done.called;
+                        done.phase = 'ready';
+                        grill      = null;
+                        next_on_grill();
+                        play_AUDIO('Cue_OK', 'bell');
+                    }
+                }
+                for(let ticket of seats)
+                {
+                    if(ticket && ticket.phase != 'dispute')
+                    {
+                        ticket.patience = Math.max(0, ticket.patience - 1);
+                        ticket.actor.angry = ticket.patience <= 5;
+                        if(ticket.patience == 0)
+                        {
+                            make_angry(ticket, '“I have been waiting all shift!”');
+                        }
+                    }
+                }
+                next_arrival--;
+                if(next_arrival <= 0)
+                {
+                    seat_patron();
+                }
+                refresh();
+            }
+
+            function call_patron(ticket)
+            {
+                if(ticket.phase != 'seated')
+                {
+                    return;
+                }
+                ticket.phase = 'waiting';
+                approach_actor(ticket.actor);
+                play_AUDIO('Cue_OK');
+                take_turn();
+            }
+
+            function take_order(ticket)
+            {
+                if(ticket.phase != 'waiting')
+                {
+                    return;
+                }
+                ticket.phase = 'written';
+                ticket.actor.motion = 'table';
+                play_AUDIO(patrons[ticket.type].voice);
+                take_turn();
+                service_line = '“' + burgers[ticket.order] + ', please.”';
+                refresh();
+            }
+
+            function next_on_grill()
+            {
+                if(grill || !grill_line.length)
+                {
+                    return;
+                }
+                grill         = grill_line.shift();
+                grill.phase   = 'grill';
+                grill.cooking = cook_turns;
+            }
+
+            function call_burger(ticket, recipe)
+            {
+                if(ticket.phase != 'written')
+                {
+                    return;
+                }
+                ticket.called = recipe;
+                ticket.plate  = null;
+                ticket.phase  = 'queued';
+                grill_line.push(ticket);
+                next_on_grill();
+                play_AUDIO('Cue_Chef');
+                take_turn(ticket);
+            }
+
+            function recook(ticket)
+            {
+                if(ticket.phase != 'ready')
+                {
+                    return;
+                }
+                if(ticket.plate == ticket.order)
+                {
+                    mistakes++;
+                    flash('That plate matched the ticket.');
+                }
+                ticket.phase  = 'written';
+                ticket.plate  = null;
+                ticket.remake = true;
+                play_AUDIO('Cue_NG');
+                take_turn();
+            }
+
+            function pick_up(ticket)
+            {
+                if(tray || ticket.phase != 'ready')
+                {
+                    return;
+                }
+                tray         = ticket;
+                ticket.phase = 'tray';
+                play_AUDIO('Cue_OK');
+                take_turn();
+            }
+
+            function clear_kitchen(ticket)
+            {
+                if(tray == ticket)
+                {
+                    tray = null;
+                }
+                if(grill == ticket)
+                {
+                    grill = null;
+                }
+                grill_line = grill_line.filter(item => item != ticket);
+                next_on_grill();
+            }
+
+            function release_seat(ticket, angry = false)
+            {
+                clear_kitchen(ticket);
+                seats[ticket.seat] = null;
+                depart_actor(ticket.actor, angry);
+                if(!seats[selected_seat])
+                {
+                    selected_seat = Math.max(0, seats.findIndex(Boolean));
+                }
+                if(!seats.some(Boolean))
+                {
+                    next_arrival = Math.min(next_arrival, 1);
+                }
+            }
+
+            function make_angry(ticket, complaint)
+            {
+                clear_kitchen(ticket);
+                ticket.phase       = 'dispute';
+                ticket.complaint   = complaint;
+                ticket.actor.angry = true;
+                mistakes++;
+                if(ticket.actor.motion == 'table')
+                {
+                    approach_actor(ticket.actor);
+                }
+                play_AUDIO(patrons[ticket.type].voice);
+            }
+
+            function lose_patron(ticket)
+            {
+                release_seat(ticket, true);
+                walkouts++;
+                flash(patrons[ticket.type].name + ' left without paying.');
+                if(walkouts >= walkout_limit)
+                {
+                    end_pending = true;
+                    facing      = 'diner';
+                    for(let other of seats.filter(Boolean))
+                    {
+                        release_seat(other, true);
+                    }
+                }
+            }
+
+            function complete_check(ticket)
+            {
+                if(ticket.delivered && ticket.plate == ticket.order)
+                {
+                    let points = 100 + ticket.patience * 5;
+                    score += points;
+                    served++;
+                    play_AUDIO('Cue_Completion');
+                    flash('+' + points);
+                    let new_rush = 1 + Math.floor(served / checks_per_rush);
+                    if(new_rush != rush)
+                    {
+                        rush = new_rush;
+                        if(rush < patrons.length)
+                        {
+                            next_type = rush;
+                        }
+                        next_arrival = Math.min(next_arrival, 1);
+                    }
+                }else
+                {
+                    flash('Dispute settled. No payment for this order.');
+                }
+                release_seat(ticket);
+                for(let other of seats.filter(Boolean))
+                {
+                    other.actor.counter = (other.seat + 0.5) / seats_open();
+                    other.actor.count   = seats_open();
+                }
+            }
+
+            function serve(ticket)
+            {
+                if(!tray || facing != 'diner' || ticket.actor.motion == 'table' || ['seated', 'waiting', 'dispute'].includes(ticket.phase))
+                {
+                    return;
+                }
+                let source = tray;
+                let food = source.plate;
+                if(source != ticket)
+                {
+                    source.phase = 'written';
+                    source.plate = null;
+                    source.remake = false;
+                }
+                tray = null;
+                clear_kitchen(ticket);
+                ticket.plate = food;
+                ticket.delivered = true;
+                play_AUDIO('Cue_DishSubmission');
+                if(ticket.plate != ticket.order)
+                {
+                    play_AUDIO('Cue_BadFoodJingle');
+                    make_angry(ticket, '“This is not what I ordered. I’m not paying!”');
+                }else if(ticket.patience <= 5)
+                {
+                    play_AUDIO('Cue_GoodFoodJingle');
+                    make_angry(ticket, '“Finally! After that wait, this should be free.”');
+                }else
+                {
+                    play_AUDIO('Cue_GoodFoodJingle');
+                    complete_check(ticket);
+                }
+                take_turn();
+            }
+
+            function start_fight(ticket)
+            {
+                active_dispute = ticket;
+                gameMODE       = MODE.minigame;
+                needle_time    = 0;
+                last_time      = performance.now();
+                play_AUDIO('Cue_FoleyOutdoors');
+                refresh();
+            }
+
+            function needle_position()
+            {
+                let cycle = needle_time % 2;
+                return cycle <= 1 ? cycle : 2 - cycle;
+            }
+
+            function target_band()
+            {
+                return Math.max(0.16, 0.29 - walkouts * 0.035);
+            }
+
+            function throw_water()
+            {
+                if(gameMODE != MODE.minigame || !active_dispute)
+                {
+                    return;
+                }
+                let ticket = active_dispute;
+                let hit    = Math.abs(needle_position() - 0.58) <= target_band() / 2;
+                active_dispute = null;
+                gameMODE       = MODE.game;
+                facing         = 'diner';
+                //return from the parking lot, then walk through the diner door
+                ticket.actor.motion = 'counter';
+                if(hit)
+                {
+                    play_AUDIO('Cue_OK');
+                    complete_check(ticket);
+                }else
+                {
+                    play_AUDIO('Cue_NG');
+                    mistakes++;
+                    lose_patron(ticket);
+                }
+                if(end_pending)
+                {
+                    turn_number++;
+                    refresh();
+                }else
+                {
+                    take_turn();
+                }
+            }
+
+            function leave_dispute(ticket)
+            {
+                lose_patron(ticket);
+                if(end_pending)
+                {
+                    turn_number++;
+                    refresh();
+                }else
+                {
+                    take_turn();
+                }
+            }
+
+            function show_names()
+            {
+                let visible = seats.filter(Boolean);
+                if(facing == 'kitchen')
+                {
+                    visible = visible.filter(ticket => !['seated', 'waiting', 'dispute', 'tray'].includes(ticket.phase));
+                }
+                for(let i = 0; i < visible.length; i++)
+                {
+                    let ticket = visible[i];
+                    let kitchen = facing == 'kitchen';
+                    let x = kitchen ? room_width * (i + 0.5) / visible.length : seat_x(ticket.seat);
+                    let width = Math.min(room_width / Math.max(1, visible.length) * 0.9, 360);
+                    let tag = name_tag(x, counter_y - 32, width, 140,
+                                      kitchen ? 'Ticket: ' + burgers[ticket.order] : patrons[ticket.type].name, () =>
+                    {
+                        if(kitchen)
+                        {
+                            if(ticket.phase == 'ready' && !tray) pick_up(ticket);
+                            else select_seat(ticket.seat);
+                        }else if(ticket.phase == 'seated')
+                        {
+                            selected_seat = ticket.seat;
+                            call_patron(ticket);
+                        }else if(ticket.phase == 'waiting')
+                        {
+                            selected_seat = ticket.seat;
+                            take_order(ticket);
+                        }else if(ticket.actor.motion == 'table' && ticket.phase != 'dispute')
+                    {
+                        selected_seat = ticket.seat;
+                        approach_actor(ticket.actor);
+                        take_turn();
+                    }else if(tray && ticket.phase != 'dispute')
+                        {
+                            selected_seat = ticket.seat;
+                            serve(ticket);
+                        }else
+                        {
+                            service_line = '';
+                            select_seat(ticket.seat);
+                        }
+                    });
+                    tag.classList.toggle('paper', kitchen);
+                    tag.classList.toggle('chosen', kitchen && ticket.seat == selected_seat);
+                    tag.classList.toggle('urgent', !kitchen && ticket.patience <= 5);
+                    tag.setAttribute('aria-pressed', ticket.seat == selected_seat);
+                    let panel = tag.querySelector('.label');
+                    let info = document.createElement('small');
+                    if(kitchen)
+                    {
+                        info.textContent = status_of(ticket);
+                        tag.setAttribute('aria-label', ticket.phase == 'ready' ? 'Pick up ' + burgers[ticket.plate] : 'Ticket: ' + burgers[ticket.order]);
+                        if(ticket.phase == 'ready')
+                        {
+                            panel.appendChild(food_art(ticket.plate));
+                            info.textContent = 'Ready: ' + burgers[ticket.plate];
+                            tag.style.height = 'auto';
+                            tag.style.minHeight = '140px';
+                        }
+                    }else
+                    {
+                        info.textContent = ticket.phase == 'dispute' ? 'Angry' : ticket.patience + ' turns left';
+                        tag.setAttribute('aria-label', 'Interact with ' + patrons[ticket.type].name);
+                        patron_tags.push({tag: tag, actor: ticket.actor});
+                        position_actor_tag(tag, ticket.actor);
+                    }
+                    panel.appendChild(info);
+                }
+            }
+
+            function show_game()
+            {
+                by_id('stats').textContent = 'Turn ' + turn_number + ' · Score ' + score + ' · Walkouts ' + walkouts + '/' + walkout_limit;
+                if(end_pending)
+                {
+                    say('Shift over. The last patrons are leaving.');
+                    by_id('turn_help').hidden = true;
+                    return;
+                }
+                if(gameMODE == MODE.minigame)
+                {
+                    say('Aim for the yellow band.');
+                    by_id('timing').hidden = false;
+                    by_id('zone').style.left  = (0.58 - target_band() / 2) * 100 + '%';
+                    by_id('zone').style.width = target_band() * 100 + '%';
+                    by_id('needle').style.left = needle_position() * 100 + '%';
+                    button('Throw ice water', throw_water);
+                    button('Back', () =>
+                    {
+                        active_dispute = null;
+                        gameMODE = MODE.game;
+                        refresh();
+                    });
+                    return;
+                }
+                turn_button.hidden = false;
+                if(facing == 'kitchen' && (!seats[selected_seat] || ['seated', 'waiting', 'dispute', 'tray'].includes(seats[selected_seat].phase)))
+                {
+                    let order = seats.findIndex(item => item && !['seated', 'waiting', 'dispute', 'tray'].includes(item.phase));
+                    if(order >= 0) selected_seat = order;
+                }
+                show_names();
+                let ticket = seats[selected_seat];
+                if(!ticket)
+                {
+                    say(departures.length ? 'Next patron is on the way.' : 'The counter is clear.');
+                    button('Wait 1 turn', () => take_turn());
+                    return;
+                }
+                let phase = ticket.phase;
+                if(facing == 'kitchen' && !['seated', 'waiting', 'dispute'].includes(phase))
+                {
+                    order_text.textContent = 'Order: ' + burgers[ticket.order];
+                }
+                if(facing == 'kitchen' && phase == 'grill')
+                {
+                    order_text.textContent += '\nCooking · ' + ticket.cooking + ' turns left';
+                }
+                if(tray)
+                {
+                    order_text.textContent += (order_text.textContent ? '\n' : '') + 'Tray: ' + burgers[tray.plate];
+                }
+                if(phase == 'dispute')
+                {
+                    if(facing == 'diner')
+                    {
+                        say(ticket.complaint);
+                        button('Fight', () => start_fight(ticket));
+                        button('Let them leave', () => leave_dispute(ticket));
+                    }else
+                    {
+                        say('An angry patron is waiting at the counter.');
+                    }
+                    return;
+                }
+                if(facing == 'diner')
+                {
+                    say(service_line);
+                    if(phase == 'seated')
+                    {
+                        button('Call to counter', () => call_patron(ticket));
+                    }else if(phase == 'waiting')
+                    {
+                        button('Take order', () => take_order(ticket));
+                    }else if(tray && !service_line)
+                    {
+                        say('Click a patron to call them over, then click again to serve.');
+                    }
+                }else if(phase == 'written')
+                {
+                    for(let i = 0; i < menu_size(); i++)
+                    {
+                        button(burgers[i], () => call_burger(ticket, i));
+                    }
+                }else if(phase == 'ready')
+                {
+                    order_text.textContent = 'Order: ' + burgers[ticket.order] + '  /  Plate: ' + burgers[ticket.plate];
+                    if(!tray)
+                    {
+                        button('Pick up food', () => pick_up(ticket));
+                    }else
+                    {
+                        order_text.textContent += '\nCarrying: ' + burgers[tray.plate];
+                    }
+                    button('Send back for remake', () => recook(ticket));
+                }else if(['seated', 'waiting'].includes(phase))
+                {
+                    say('No ticket yet.');
+                }
+                button('Wait 1 turn', () => take_turn());
+            }
+
+            function show_end()
+            {
+                say('Game over');
+                order_text.textContent = 'Score ' + score + ' · Rush ' + rush + ' · ' + turn_number + ' turns';
+                button('Play again', start_shift);
+            }
+
+            function update(dt)
+            {
+                if(gameMODE == MODE.minigame)
+                {
+                    needle_time += dt * 1.05;
+                    by_id('needle').style.left = needle_position() * 100 + '%';
+                    return;
+                }
+                update_room(dt, seats.filter(Boolean).map(ticket => ticket.actor));
+                if(end_pending && departures.length == 0 && door_open == 0)
+                {
+                    finish_shift();
+                }
+            }
+            //----------------------------------------------------->
+
+            /* START AND INPUT */
+            //----------------------------------------------------->
+            turn_button.onclick = turn_around;
+            by_id('pause').onclick = () =>
+            {
+                set_pause(true);
+            };
+            by_id('resume').onclick = () =>
+            {
+                set_pause(false);
+            };
+            by_id('sound').onclick = () =>
+            {
+                open_audio();
+                muted = !muted;
+                by_id('sound').textContent = muted ? 'Sound off' : 'Sound on';
+                by_id('sound').setAttribute('aria-pressed', !muted);
+                sync_music();
+                if(!muted)
+                {
+                    play_AUDIO('Cue_OK');
+                }
+            };
+
+            document.addEventListener('pointerover', e =>
+            {
+                let btn = e.target.closest('button');
+                if(!btn || btn.contains(e.relatedTarget) || performance.now() - last_cursor < 80)
+                {
+                    return;
+                }
+                last_cursor = performance.now();
+                play_AUDIO('Cue_Cursor'); //one quiet tick when the mouse enters a button
+            });
+
+            document.addEventListener('keydown', e =>
+            {
+                if(e.key == 'Escape' && at_work() && !e.repeat)
+                {
+                    e.preventDefault();
+                    set_pause(!paused);
+                }
+            });
+
+            window.addEventListener('resize', fit_room);
+
+            document.addEventListener('visibilitychange', () =>
+            {
+                if(document.hidden && at_work())
+                {
+                    set_pause(true);
+                }
+            });
+
+            //recursive looo o o o o p
+            function loop(now)
+            {
+                if(frame % speed == 0)
+                {
+                    let dt = (now - last_time) / 1000;
+                    last_time = now;
+                    if(!paused && at_work())
+                    {
+                        update(Math.max(0, dt));
+                        draw();
+                    }
+                }
+                frame++;
+                requestAnimationFrame(loop);
+            }
+
+            window.addEventListener('DOMContentLoaded', async () =>
+            {
+                //keep the assets folder beside this HTML, including when playing offline
+                let loading = [];
+                for(let name of image_files)
+                {
+                    let   art  = new Image();
+                    img[name] = art;
+                    loading.push(new Promise(resolve =>
+                    {
+                        art.onload  = resolve;
+                        art.onerror = () =>
+                        {
+                            console.warn('missing sprite --> ' + name);
+                            resolve();
+                        };
+                    }));
+                    art.src = file_url(name);
+                }
+                await Promise.all(loading);
+                gameMODE = MODE.title;
+                fit_room();
+                last_time = performance.now();
+                requestAnimationFrame(loop);
+            });
+            //----------------------------------------------------->
+        </script>
+        <!-- END OF SCRIPT -->
+        <!-- Images and audio are in the shared assets folder. -->
+    </body>
+</html>

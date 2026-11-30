@@ -1,0 +1,56 @@
+<!-- 03/05/2026 --> 
+<!-- 
+Rotating Text
+
+https://www.w3schools.com/cssref/css3_pr_animation.php
+
+-->
+
+<html>
+    
+    <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Rubik+Maze&display=swap" rel="stylesheet">
+        <style>
+            /* make all font big plz */
+            /* the asterisk selector controls the whole page */
+            *
+            {
+                font-size: 150px;
+            } 
+
+            /* font stuff */
+            .rubik-maze-regular 
+            {
+              font-family: "Rubik Maze", system-ui;
+              font-weight: 400;
+              font-style : normal;
+            }
+
+            .rotating_text
+            {
+                margin   : 0 auto;
+                animation: rotater 1s 2 ease-in-out;
+                /* 
+                this causes our animation to end
+                on what the final "frame" is and
+                not end with no rotation
+                */
+                animation-fill-mode: forwards;
+            }
+            
+            @keyframes rotater
+            {
+                0%      {transform: rotate(-10deg); }
+                50%     {transform: rotate(20deg);  } 
+                100%    {transform: rotate(-10deg); }
+            }
+
+        </style>
+    </head>
+
+    <body>
+        <div class = "rotating_text rubik-maze-regular">HELLO</div>
+    </body>
+</html>

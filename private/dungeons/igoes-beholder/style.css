@@ -1,0 +1,756 @@
+﻿:root
+{
+    --d-bg      : #000000;
+    --d-fg      : #ffffff;
+    --d-color-01: #00ffff;
+    --d-color-02: #ff00ff;
+    --d-color-03: #ffff00;
+    --d-color-04: #00ff00;
+    color-scheme: dark;
+    font-family: "Dungeon Dialogue";
+    letter-spacing: 0.04em;
+    background: var(--d-bg);
+    color: var(--d-fg);
+}
+
+*
+{
+    box-sizing: border-box;
+}
+
+html,
+body
+{
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--d-color-01) 14%, var(--d-bg)) 0, var(--d-bg) 46%, var(--d-bg) 100%);
+}
+
+body
+{
+    display: grid;
+    place-items: center;
+}
+
+button
+{
+    font: inherit;
+}
+
+#game
+{
+    box-sizing: content-box;
+    position: relative;
+    width: min(90vw, calc(90vh * 1.583333));
+    aspect-ratio: 760 / 480;
+    overflow: hidden;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    background: var(--d-bg);
+    box-shadow: none;
+}
+
+#game::after
+{
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    content: "";
+    background:
+        repeating-linear-gradient(to bottom,
+            transparent 0,
+            transparent 4px,
+            rgb(0 0 0 / 4%) 5px);
+    mix-blend-mode: multiply;
+}
+
+#view
+{
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: auto;
+    outline: 0;
+}
+
+.dungeon-progress-status
+{
+    position      : absolute;
+    z-index       : 7;
+    right         : 12px;
+    bottom        : 12px;
+    max-width     : calc(100% - 24px);
+    margin        : 0;
+    padding       : 7px 10px;
+    border        : 3px solid var(--d-color-01);
+    color         : var(--d-fg);
+    background    : var(--d-bg);
+    font-size     : clamp(10px, 1.5vw, 14px);
+    letter-spacing: 0.1em;
+    text-align    : right;
+}
+
+.dungeon-lock-notice
+{
+    position      : absolute;
+    z-index       : 21;
+    top           : 50%;
+    left          : 50%;
+    width         : max-content;
+    max-width     : 88%;
+    margin        : 0;
+    padding       : 14px 18px;
+    border        : 3px solid var(--d-color-03);
+    color         : var(--d-bg);
+    background    : var(--d-color-03);
+    font-size     : clamp(16px, 3vw, 30px);
+    letter-spacing: 0.14em;
+    text-align    : center;
+    transform     : translate(-50%, -50%);
+}
+
+#game.learning-locked #view
+{
+    opacity: 0.35;
+}
+
+.arrival-message
+{
+    appearance: none;
+    position: absolute;
+    z-index: 6;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: 88%;
+    margin: 0;
+    padding: 12px 18px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    box-shadow: none;
+    font-size: clamp(17px, 3.2vw, 31px);
+    letter-spacing: 0.16em;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    transition: opacity 500ms ease;
+}
+
+.arrival-message.faded
+{
+    opacity: 0;
+    pointer-events: none;
+}
+
+.retaliation-message
+{
+    position: absolute;
+    z-index: 19;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+    max-width: 88%;
+    margin: 0;
+    padding: 12px 18px;
+    border: 3px solid var(--d-color-03);
+    border-radius: 0;
+    color: var(--d-color-01);
+    background: var(--d-bg);
+    font-size: clamp(15px, 2.7vw, 27px);
+    letter-spacing: 0.1em;
+    line-height: 1.35;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+
+.death-fade
+{
+    position: absolute;
+    z-index: 18;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: var(--d-bg);
+    transition: opacity 950ms steps(10, end);
+}
+
+.death-fade.visible
+{
+    opacity: 1;
+}
+
+.death-fade.restart-ready
+{
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+#game.journey-locked
+{
+    cursor: default;
+}
+
+.death-dialog
+{
+    z-index: 20;
+    top: auto;
+    bottom: 4%;
+    transform: translateX(-50%);
+    max-height: 48%;
+    overflow-y: auto;
+    white-space: normal;
+}
+
+.death-dialog > p
+{
+    margin: 0;
+}
+
+.death-actions
+{
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 14px;
+    border: 3px solid var(--d-color-02);
+}
+
+.death-actions button
+{
+    min-height: 48px;
+    border: 0;
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    font: inherit;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+}
+
+.death-actions button + button
+{
+    border-left: 3px solid var(--d-color-02);
+}
+
+.death-actions button:hover,
+.death-actions button:focus-visible
+{
+    color: var(--d-bg);
+    background: var(--d-fg);
+    outline: none;
+}
+
+#game.retaliation-impact
+{
+    animation: retaliation-shake 420ms steps(2, end);
+}
+
+#game.death-impact
+{
+    animation: death-shake 900ms steps(2, end);
+}
+
+.controls-hint
+{
+    position: absolute;
+    z-index: 6;
+    top: 12px;
+    left: 50%;
+    margin: 0;
+    padding: 8px 12px;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    font-size: clamp(10px, 1.7vw, 16px);
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    transition: opacity 500ms ease;
+}
+
+.controls-hint.faded
+{
+    opacity: 0;
+}
+
+.hp-meter
+{
+    position: absolute;
+    z-index: 7;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    padding: 7px 10px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    font-size: clamp(11px, 1.9vw, 18px);
+    letter-spacing: 0.1em;
+}
+
+.hp-label
+{
+    color: var(--d-fg);
+}
+
+.hp-hearts
+{
+    display: flex;
+    gap: 3px;
+    color: var(--d-color-02);
+    font-family: "Dungeon Dialogue";
+    font-size: 1.1em;
+    letter-spacing: 0;
+    line-height: 1;
+}
+
+.hp-heart.lost
+{
+    color: color-mix(in srgb, var(--d-color-02) 30%, var(--d-bg));
+}
+
+.debug-toggle
+{
+    position: absolute;
+    z-index: 10;
+    top: 12px;
+    right: 12px;
+    padding: 7px 10px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-color-02);
+    background: var(--d-bg);
+    font-size: clamp(9px, 1.35vw, 13px);
+    letter-spacing: 0.12em;
+    cursor: pointer;
+}
+
+.debug-toggle:hover,
+.debug-toggle:focus-visible
+{
+    color: var(--d-bg);
+    background: var(--d-color-02);
+    outline: none;
+}
+
+.render-debug
+{
+    position: absolute;
+    z-index: 9;
+    top: 52px;
+    right: 12px;
+    width: min(270px, calc(100% - 24px));
+    max-height: calc(100% - 64px);
+    overflow-y: auto;
+    padding: 12px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    font-size: clamp(10px, 1.5vw, 14px);
+    letter-spacing: 0.1em;
+}
+
+.debug-title,
+.debug-help
+{
+    margin: 0;
+}
+
+.debug-title
+{
+    margin-bottom: 11px;
+    color: var(--d-color-01);
+    letter-spacing: 0.16em;
+}
+
+.debug-section-title
+{
+    margin-top: 16px;
+}
+
+.debug-help
+{
+    margin-top: 9px;
+    color: var(--d-fg);
+    font-size: 0.78em;
+    text-align: right;
+}
+
+.debug-placement-status
+{
+    min-height: 1.2em;
+    margin: 5px 0 10px;
+    color: var(--d-color-01);
+    font-size: 0.78em;
+    text-align: right;
+}
+
+.debug-field
+{
+    display: grid;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.debug-field>span
+{
+    display: flex;
+    justify-content: space-between;
+}
+
+.debug-field select,
+.debug-field input
+{
+    width: 100%;
+}
+
+.debug-field select
+{
+    padding: 6px 7px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    font: inherit;
+    letter-spacing: 0.08em;
+}
+
+.debug-field input
+{
+    accent-color: var(--d-color-01);
+}
+
+.dither-toggle
+{
+    width: 100%;
+    margin-top: 7px;
+    padding: 7px 10px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    font-size: inherit;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+}
+
+.dither-toggle:hover,
+.dither-toggle:focus-visible
+{
+    border-color: var(--d-color-01);
+    color: var(--d-bg);
+    background: var(--d-color-01);
+    outline: none;
+}
+
+#spellPreviewToggle[aria-pressed="true"],
+#partPlacementButton[aria-pressed="true"]
+{
+    border-color: var(--d-color-01);
+    color: var(--d-bg);
+    background: var(--d-color-01);
+}
+
+.encounter-prompt
+{
+    position: absolute;
+    z-index: 7;
+    left: 50%;
+    bottom: 11%;
+    padding: 12px 20px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    font-size: 1.3rem;
+    letter-spacing: 0.16em;
+    transform: translateX(-50%);
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+.encounter-prompt:hover,
+.encounter-prompt:focus-visible,
+.dialogue-action:hover,
+.dialogue-action:focus-visible
+{
+    color: var(--d-bg);
+    background: var(--d-fg);
+    outline: none;
+}
+
+.encounter-ui
+{
+    position: absolute;
+    z-index: 8;
+    top: 5%;
+    right: 4%;
+    bottom: 5%;
+    left: 4%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.dialogue
+{
+    position: relative;
+    padding: clamp(7px, 1.25vw, 12px);
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    pointer-events: auto;
+}
+
+.dialogue-text
+{
+    position: relative;
+    min-height: 4.26em;
+    margin: 0;
+    padding-right: 0.95em;
+    font-size: clamp(18px, 3.1vw, 30px);
+    letter-spacing: 0.055em;
+    line-height: 1.42;
+    text-wrap: pretty;
+}
+
+.dialogue-text::after
+{
+    position: absolute;
+    right: 0;
+    bottom: 0.13em;
+    display: block;
+    width: 0.6em;
+    color: var(--d-color-02);
+    content: "■";
+    animation: blink 700ms steps(1) infinite;
+}
+
+.dialogue.ready .dialogue-text::after
+{
+    content: "►";
+}
+
+.dialogue-action
+{
+    float: right;
+    margin-top: 14px;
+    padding: 9px 14px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: transparent;
+    font-size: 1.3rem;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+}
+
+.part-menu
+{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    pointer-events: auto;
+}
+
+.part-menu.finale-choice-menu
+{
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.part-action
+{
+    min-height: 54px;
+    padding: 9px 10px;
+    border: 3px solid var(--d-color-02);
+    border-radius: 0;
+    color: var(--d-fg);
+    background: var(--d-bg);
+    font-size: 1.2rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+.part-action:hover,
+.part-action:focus-visible,
+.part-action.menu-selected
+{
+    color: var(--d-bg);
+    background: var(--d-color-03);
+    outline: none;
+}
+
+.part-action:disabled
+{
+    opacity: 0.35;
+    cursor: wait;
+}
+
+.part-action.construct-attached:disabled
+{
+    border-color: var(--d-color-01);
+    color: var(--d-color-01);
+    background: var(--d-bg);
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.hidden
+{
+    display: none !important;
+}
+
+.visually-hidden
+{
+    position: fixed;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@keyframes blink
+{
+
+    0%,
+    52%
+    {
+        opacity: 1;
+    }
+
+    53%,
+    100%
+    {
+        opacity: 0;
+    }
+}
+
+@keyframes retaliation-shake
+{
+
+    0%,
+    100%
+    {
+        transform: translate(0, 0);
+    }
+
+    15%
+    {
+        transform: translate(-8px, 5px);
+    }
+
+    30%
+    {
+        transform: translate(9px, -6px);
+    }
+
+    45%
+    {
+        transform: translate(-7px, -4px);
+    }
+
+    60%
+    {
+        transform: translate(6px, 7px);
+    }
+
+    75%
+    {
+        transform: translate(-4px, 3px);
+    }
+}
+
+@keyframes death-shake
+{
+
+    0%,
+    100%
+    {
+        transform: translate(0, 0);
+    }
+
+    10%
+    {
+        transform: translate(-15px, 9px);
+    }
+
+    20%
+    {
+        transform: translate(17px, -11px);
+    }
+
+    32%
+    {
+        transform: translate(-13px, -8px);
+    }
+
+    44%
+    {
+        transform: translate(15px, 12px);
+    }
+
+    58%
+    {
+        transform: translate(-10px, 7px);
+    }
+
+    72%
+    {
+        transform: translate(8px, -6px);
+    }
+
+    86%
+    {
+        transform: translate(-4px, 3px);
+    }
+}
+
+@media (max-aspect-ratio: 3 / 4)
+{
+    #game
+    {
+        width: 90vw;
+    }
+
+    .encounter-ui
+    {
+        right: 3%;
+        left: 3%;
+    }
+
+    .part-menu,
+    .part-menu.finale-choice-menu
+    {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    .dialogue-text::after
+    {
+        animation: none;
+    }
+}
+

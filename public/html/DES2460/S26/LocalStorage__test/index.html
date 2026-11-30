@@ -1,0 +1,84 @@
+<html>
+    <head>
+        <!-- googy fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+        
+        <!-- just styles from google fonts -->
+        <link rel = "stylesheet" href = "css/text.css">
+
+        <!-- styles for pages-->
+        <link rel = "stylesheet" href = "css/page_and_buttons.css">
+    </head>
+
+    <body>
+        <h1>
+            Local Storage Example
+        </h1>
+        
+        <p>
+            Local Storage is a way that we can save small amounts of information in the browser. This means, it will not change the website itself, but we can save settings in an individuals browser instance. 
+        </p>
+
+        <p>
+            This is, for example, how the website for the class saves what you choose for the website color scheme and font. 
+        </p>
+
+        <!-- this button toggles whether our guy is wearing a hat -->
+        <button id = "toggler"> CLICK TO TOGGLE HAT </button>
+
+        <!-- this shows, as text, what our button setting currently is -->
+        <p> the guy on the next page will be <span id ="hat_result"></span> </p>
+
+        <!-- link to a page that shows the result of our button above persists -->
+        <a href = "hat_2.html">the next page</a>
+        <script>
+            // this is the element that toggles the hat being on or off. 
+            const button = document.getElementById("toggler");
+
+            //what happens when we click the button
+            button.addEventListener("click", () => 
+            {
+                /*
+                local storage can only store key value pairs
+                we have a key called "has_hat" and it can be set to either
+                "yes_hat" or "no_hat"
+
+                the code below toggles between the "yes_hat" and "no_hat" state
+                */
+                if(localStorage.getItem("has_hat") == "no_hat")
+                {
+                    localStorage.setItem("has_hat", "yes_hat");
+                }else
+                {
+                    localStorage.setItem("has_hat", "no_hat");
+                }
+                
+                //this just changes the text on this page to say whether there's a hat or not
+                //if you don't need this you can remove it
+                document.getElementById("hat_result").innerHTML = set_hat_text(localStorage.getItem("has_hat"));
+            });
+
+            // this is a functino to display or hide the text
+            function set_hat_text(hat_string)
+            {
+                let hat_sentence = "";
+                if(hat_string == "yes_hat")
+                {
+                    hat_sentence = "wearing a hat";
+                }else
+                {
+                    hat_sentence = "not wearing a hat";
+                }
+
+                return hat_sentence;
+            }
+
+
+            //this checks the state when we first load the page, 
+            //and then shows the text, if we want to test it.
+            document.getElementById("hat_result").innerHTML = set_hat_text(localStorage.getItem("has_hat"));
+        </script>
+    </body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+
+
+
+
+</style>
+</head>
+<body>
+
+
+
+</body>
+</html>
+
+ 
+
+
+
+<html>
+    
+/* everything in here is CSS */
+/* --------------------------------------------- */
+
+
+<body>
+
+
+
+.h1 
+{
+  color: ghostwhite;
+  font-family:  cerulyacf bolditalic.ttf;
+  font-size: 300%;
+}
+
+
+.p {
+  color: blueviolet;
+  font-family: cerulyacf bolditalic.ttf;
+  font-size: 160%;
+}
+
+
+
+
+
+    
+
+    
+
+{
+  background-image: url('Web background1.png'); 
+  background-attachment: fixed;
+  background position:center;
+  background-repeat: no-repeat; 
+  background-size: cover; 
+  background-attachment: fixed; 
+  margin: 0;
+  height: 100vh;
+}
+
+
+
+.div2
+{
+  width: 200px;
+  height:300px;
+  background-image: url('Web background1.png;');
+  font-family: Rotis SansSerif Std ExtraBold.otf;
+  font-size: 500px;
+}
+
+
+
+    
+.button
+{
+  color: black;
+  background-color: lavenderblush;
+  padding: 15px 32px;
+  display: inline-block;
+  font-size: 30px;
+  margin: 4px 2 px;
+  cursor: pointer;
+}
+
+
+
+.button2
+{ 
+
+   
+ }
+
+
+
+
+/* --------------------------------------------- */
+</style>
+</head>
+<!-- /////////////////////////////////////////////////////////////// -->
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+<body>
+    
+    
+    <div class = ".carousel">
+        Hello, wussup!
+        This is my article about taylor swift. Here's a picture of tailor swift!
+    
+    <div class = "div2">
+        please work omg
+
+<button1>
+
+
+
+    </div>
+
+
+</body> 

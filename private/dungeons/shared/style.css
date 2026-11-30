@@ -1,0 +1,181 @@
+@font-face {
+    font-family: "Dungeon Dialogue";
+    src: url("fonts/igoe-dialogue.woff") format("woff");
+    font-display: block;
+}
+html, body, body * { font-family: "Dungeon Dialogue" !important; }
+.dungeon-font-loading body { visibility: hidden; }
+:root { --dungeon-bg: #000000; --dungeon-text: #ffffff; --dungeon-accent: #ff00ff; --dungeon-border-width: 3px; --dungeon-ui-gap: 8px; --dungeon-label-size: clamp(9px, 1.3vw, 12px); }
+:root { --dungeon-dither: repeating-conic-gradient(var(--dungeon-bg) 0% 25%, transparent 25% 50%) 0 0 / 4px 4px; }
+[hidden] { display: none !important; }
+body, button, input, select, textarea, dialog { color: var(--dungeon-text); }
+#game *,
+[data-dungeon-dialogue], [data-dungeon-dialogue] * {
+    color: var(--dungeon-text) !important;
+}
+#game button, #game input, #game select, [data-dungeon-dialogue] {
+    background-color: var(--dungeon-bg) !important;
+    border-color: var(--dungeon-text);
+}
+#game button:is(:hover, :focus-visible, [aria-pressed="true"]),
+#game button:is(:hover, :focus-visible, [aria-pressed="true"]) * {
+    color: var(--dungeon-bg) !important;
+    background-color: var(--dungeon-text) !important;
+}
+#game .lock-notice, #game #lockNotice { background-color: var(--dungeon-bg); }
+#game button:disabled, [data-dungeon-dialogue] button:disabled { opacity: 1; cursor: not-allowed; }
+#game,
+#game :where(button, input, select, textarea, .controls-hint, .arrival-message, .party-meter, .dungeon-progress-status, .dungeon-map, .hud > *, .progress, .controls, .run-status, .log, .passing-call, .lock-notice, #lockNotice, #map, #terminalLog, #notebook),
+[data-dungeon-health], [data-dungeon-dialogue],
+[data-dungeon-dialogue] :is(button, input, select, textarea) {
+    border: var(--dungeon-border-width) solid var(--dungeon-accent);
+    border-radius: 0;
+}
+[data-dungeon-health] { position: absolute; left: 12px; top: 12px; z-index: 6; margin: 0; padding: 7px 10px; background: var(--dungeon-bg); display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; font-size: clamp(11px, 1.9vw, 18px); letter-spacing: 0.1em; }
+[data-dungeon-health] .hp-hearts { display: flex; gap: 3px; font-size: 1.1em; letter-spacing: 0; line-height: 1; }
+#game .hud, #game .progress { top: 54px; }
+#game .run-status { top: 92px; }
+#game .dungeon-corner-actions { position: absolute; top: 12px; right: 12px; z-index: 12; display: flex; flex-direction: column; align-items: stretch; gap: var(--dungeon-ui-gap); }
+#game .dungeon-corner-actions button { position: static; transform: none; margin: 0; padding: 7px 10px; font-size: clamp(10px, 1.5vw, 14px); }
+#game .top-actions, #game .utility { right: 112px; }
+#game .dungeon-map > button { border: 0; border-radius: 0; }
+#game .dungeon-map[data-map-overlay] { border: 0; }
+#game .dungeon-map[data-map-overlay] > button { border: var(--dungeon-border-width) solid var(--dungeon-accent); }
+#game button:focus-visible { outline: none; box-shadow: none; }
+#game .dungeon-hud-stack { position: absolute; top: 12px; left: 12px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: var(--dungeon-ui-gap); max-width: calc(100% - 124px); }
+#game .dungeon-hud-stack > * { position: static; margin: 0; }
+#game .dungeon-hud-stack .party-meter { max-width: 245px; font-size: var(--dungeon-label-size); }
+#game .dungeon-statuses { position: absolute; z-index: 7; top: 50%; left: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 80%; display: flex; flex-direction: column; gap: var(--dungeon-ui-gap); pointer-events: none; text-align: center; }
+#game .dungeon-status-entry { display: flex; flex-direction: column; gap: var(--dungeon-ui-gap); }
+#game .dungeon-title, [data-dungeon-dialogue] .dungeon-title { margin: 0; padding: 0; border: 0; background: transparent; font-size: clamp(14px, 2.4vw, 23px); font-weight: normal; line-height: 1.25; }
+#game .dungeon-status { margin: 0; padding: 7px 10px; border: var(--dungeon-border-width) solid var(--dungeon-accent); background: var(--dungeon-bg); font-size: clamp(11px, 1.8vw, 18px); line-height: 1.3; }
+#game:has(dialog[open], .dungeon-map.expanded) .dungeon-statuses { visibility: hidden; }
+#game :is(.dungeon-map p, .dungeon-map > button, .inventory-slots button) { font-size: var(--dungeon-label-size); }
+#game .dungeon-heart {
+    display: inline-block;
+    color: var(--dungeon-accent) !important;
+}
+/* JS positions native top-layer dialogs against the raycast frame's bounds. */
+[data-dungeon-dialogue],
+:is(#dialogue, #panel)[data-dungeon-dialogue],
+dialog[data-dungeon-dialogue]
+{
+    position: fixed;
+    inset: auto 12px 12px;
+    width: auto;
+    max-width: none;
+    max-height: min(45dvh, 420px);
+    margin: 0;
+    box-sizing: border-box;
+    padding: clamp(7px, 1.25vw, 12px);
+    border: var(--dungeon-border-width) solid var(--dungeon-accent);
+    border-radius: 0;
+    text-align: left;
+    transform: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 40;
+    color: var(--dungeon-text);
+    background: var(--dungeon-bg);
+}
+
+/* The original encounter's text, cursor, and action layout, for every run. */
+#game .dialogue-text, [data-dungeon-dialogue] .dialogue-text {
+    position: relative;
+    /* Reserve exactly three lines; a fourth (or later) line expands the box. */
+    min-height: 3lh;
+    height: auto;
+    margin: 0;
+    padding-right: 0.95em;
+    font-size: clamp(18px, 3.1vw, 30px);
+    letter-spacing: 0.055em;
+    line-height: 1.42;
+    text-wrap: pretty;
+}
+#game .dialogue-text::after, [data-dungeon-dialogue] .dialogue-text::after {
+    position: absolute;
+    right: 0;
+    bottom: 0.13em;
+    display: block;
+    width: 0.6em;
+    color: var(--dungeon-accent);
+    content: "\25a0";
+    animation: dungeon-cursor 700ms steps(1) infinite;
+}
+#game .ready .dialogue-text::after, [data-dungeon-dialogue].ready .dialogue-text::after { content: "\25ba"; }
+#game .dialogue-actions, [data-dungeon-dialogue] .dialogue-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+#game .dialogue-actions button, [data-dungeon-dialogue] .dialogue-actions button { padding: 9px 14px; font-size: 1.3rem; letter-spacing: 0.14em; }
+#game [data-dungeon-dialogue] h1 { margin: 0 0 8px; font-size: clamp(14px, 2vw, 18px); font-weight: normal; text-transform: uppercase; }
+#game [data-dungeon-dialogue][data-dialogue-size="compact"] .dialogue-text { min-height: 1.42em; font-size: clamp(18px, 2.4vw, 24px); }
+#game [data-dungeon-dialogue][data-dialogue-size="compact"] .dialogue-actions { margin-top: 8px; }
+#game [data-dungeon-dialogue][data-dialogue-kind="pickup"] .dialogue-actions { justify-content: center; }
+#game [data-dungeon-dialogue][data-dialogue-size="compact"] button { padding: 5px 9px; font-size: 1rem; }
+#game [data-dialogue-position="center"] { text-align: center; }
+#game [data-dialogue-position="center"] .dialogue-text { min-height: 0; }
+#game [data-dialogue-position="center"] .dialogue-actions { justify-content: center; }
+#game [data-dialogue-kind="controls"] .dialogue-text { white-space: pre-line; font-size: clamp(13px, 2.25vw, 22px); line-height: 1.8; }
+#game [data-dialogue-kind="intro"] h1 { font-size: clamp(17px, 3vw, 29px); margin-bottom: 14px; }
+[data-dungeon-dialogue][data-dialogue-frame="split"],
+:is(#dialogue, #panel)[data-dungeon-dialogue][data-dialogue-frame="split"] { padding: 0; border: 0; background: transparent !important; }
+[data-dungeon-dialogue][data-dialogue-frame="split"] > h1 { margin: 0 0 var(--dungeon-ui-gap); padding: 0; border: 0; background: transparent; font-size: clamp(14px, 2vw, 18px); font-weight: normal; text-transform: uppercase; }
+[data-dungeon-dialogue] .dungeon-speech { border: var(--dungeon-border-width) solid var(--dungeon-accent); padding: clamp(7px, 1.25vw, 12px); background: var(--dungeon-bg); }
+#game .dungeon-progress-status { position: absolute; right: 12px; bottom: 12px; z-index: 5; max-width: calc(100% - 24px); margin: 0; padding: 7px 10px; background: var(--dungeon-bg); font-size: clamp(10px, 1.5vw, 14px); letter-spacing: 0.1em; line-height: 1.4; text-align: right; white-space: pre-line; pointer-events: none; }
+@keyframes dungeon-cursor { 50% { visibility: hidden; } }
+
+dialog[data-dungeon-dialogue]::backdrop
+{
+    background: var(--dungeon-dither);
+}
+
+[data-dungeon-dialogue]:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+[data-dungeon-dialogue] button:focus-visible { outline: none; box-shadow: none; color: var(--dungeon-bg) !important; background: var(--dungeon-text) !important; }
+
+#game .death-fade { position: absolute; z-index: 18; inset: 0; pointer-events: none; visibility: hidden; background: var(--dungeon-bg); mask-size: 4px 4px; }
+#game .death-fade.visible { visibility: visible; pointer-events: auto; animation: dungeon-dither-cover 950ms steps(1, end) forwards; }
+/* Each step covers whole pixels; the world is never alpha-dimmed. */
+@keyframes dungeon-dither-cover {
+    0% { mask-image: linear-gradient(transparent, transparent); }
+    25% { mask-image: conic-gradient(#000 0% 25%, transparent 25% 100%); }
+    50% { mask-image: repeating-conic-gradient(#000 0% 25%, transparent 25% 50%); }
+    75% { mask-image: conic-gradient(#000 0% 75%, transparent 75% 100%); }
+    100% { mask-image: none; }
+}
+#game.death-impact { animation: dungeon-death-shake 900ms steps(2, end); }
+#game [data-dialogue-kind="death"] .dialogue-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+#game [data-dialogue-kind="death"] .dialogue-text { min-height: 0; text-align: center; text-transform: uppercase; font-size: clamp(17px, 3.2vw, 31px); }
+#game [data-dialogue-kind="death"] .dialogue-actions button + button { border-left: 0; }
+@keyframes dungeon-death-shake {
+    0%, 100% { transform: translate(0, 0); }
+    10% { transform: translate(-15px, 9px); }
+    20% { transform: translate(17px, -11px); }
+    32% { transform: translate(-13px, -8px); }
+    44% { transform: translate(15px, 12px); }
+    58% { transform: translate(-10px, 7px); }
+    72% { transform: translate(8px, -6px); }
+    86% { transform: translate(-4px, 3px); }
+}
+
+#game.dungeon-impact,
+#game.retaliation-impact
+{
+    animation: dungeon-impact 420ms steps(2, end);
+}
+
+/* Identical to Igoe's first-encounter retaliation-shake. */
+@keyframes dungeon-impact
+{
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-8px, 5px); }
+    30% { transform: translate(9px, -6px); }
+    45% { transform: translate(-7px, -4px); }
+    60% { transform: translate(6px, 7px); }
+    75% { transform: translate(-4px, 3px); }
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+    #game.dungeon-impact,
+    #game.death-impact,
+    #game.retaliation-impact { animation: none; }
+    #game .dialogue-text::after, [data-dungeon-dialogue] .dialogue-text::after { animation: none; }
+}

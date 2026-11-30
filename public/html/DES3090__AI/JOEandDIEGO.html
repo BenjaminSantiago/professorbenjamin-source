@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang = "en">
+
+<head>
+    <meta charset = "utf-8">
+    <title>APOPHENIA </title>
+
+    <style>
+    /*-------------------------------------------------------*/
+    body
+    {
+        margin  : 0;
+        overflow: hidden;
+    }
+    /*-------------------------------------------------------*/
+    </style>
+</head>
+
+<body>
+    <canvas id = "the_canvas"></canvas>
+    <!-- DEPENDENCIES -->
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__button.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__letterFALLING.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__mode.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/CLASS__object.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/FUNC__ears.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/FUNC__util.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/MODE__game.js"></script>
+    <script type = "text/javascript" src = "js/JOEandDIEGO/MODE__others.js"></script>
+    
+    <!-- MAIN SCRIPT -->
+    <script>
+        //vars and initial declarations
+        //-------------------------------------------------------
+        const canvas    = document.getElementById("the_canvas");
+        const c         = canvas.getContext("2d");
+        const DEBUGGING = true;
+        let winner;
+
+        //update with mousemove
+        let mouse_x;
+        let mouse_y; 
+
+        //this is the speed that things fall and move on the ground plane
+        const speed = 10; 
+
+        //randomly pull from this for letters falling
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+        //how long to wait before dropping new letters
+        let interval       = 0;
+        let interval__max  = 50;
+        let lettersFALLING = true;
+        let max_letters    = 20;
+
+        let gameMODE
+        //START GAME
+        if(DEBUGGING)
+        {
+            gameMODE = MODE.game;
+        }else
+        {
+            gameMODE = MODE.title;
+        }
+        
+        let letter_img            = [];
+        let letter_w              = [];
+        let letter_h              = [];
+        let total_letters         = 0;
+        let letter_speed_interval = 10; 
+        let letter_fall_speed     = 5;
+
+        //color palette from image
+        class palette
+        {
+            static PINK   = "#c1636c";
+            static NAVY   = "#384874";
+            static BLUE_1 = "#2553a5";
+            static BLUE_2 = "#134e8e";
+            static RED    = "#8d3e3f";
+        }
+
+        let   screen_scroll = 0;
+        const bg            = new Image();
+        const clouds__0     = new Image();
+        const clouds__1     = new Image();
+        const clouds__2     = new Image();
+        const clouds__3     = new Image();
+        const clouds__4     = new Image();
+
+        bg.src        = "img/JOEandDIEGO/bg/bg.png";
+        clouds__0.src = "img/JOEandDIEGO/bg/clouds__0.png"
+        clouds__1.src = "img/JOEandDIEGO/bg/clouds__1.png"
+        clouds__2.src = "img/JOEandDIEGO/bg/clouds__2.png"
+        clouds__3.src = "img/JOEandDIEGO/bg/clouds__3.png"
+        clouds__4.src = "img/JOEandDIEGO/bg/clouds__4.png"
+
+        //load the letters
+        for(let i = 0; i < 26; i++)
+        {
+            letter_img.push(new Image());
+            letter_w.push();
+            letter_h.push();
+
+            letter_img[i].src = `img/JOEandDIEGO/letters/${i}.png`;
+            letter_img[i].addEventListener("load", () => 
+            {   
+                letter_w[i] = letter_img[i].width;
+                letter_h[i] = letter_img[i].height;
+            });
+        }
+
+        let sprites__shmo__BLUE = [];
+        let sprites__shmo__RED  = [];
+
+        let sprites__kai__BLUE  = [];
+        let sprites__kai__RED   = [];     
+
+        load__sprites("img/JOEandDIEGO/sprites/shmo__BLUE__", sprites__shmo__BLUE);
+        load__sprites("img/JOEandDIEGO/sprites/shmo__RED__",  sprites__shmo__RED);
+        load__sprites("img/JOEandDIEGO/sprites/kai__BLUE__",  sprites__kai__BLUE);
+        load__sprites("img/JOEandDIEGO/sprites/kai__RED__",   sprites__kai__RED);
+
+        const img__play__OFF     = new Image();
+        const img__play__ON      = new Image();
+              img__play__OFF.src = "img/JOEandDIEGO/text/BTN__play__OFF.png";
+              img__play__ON.src  = "img/JOEandDIEGO/text/BTN__play__ON.png";
+
+        const text_story = new Image();
+        text_story.src = "img/JOEandDIEGO/text/gametextbox-02.png";
+
+        //instantiations we have to do
+        const player_1        = new player(200, 200, 190, 190, "player", sprites__shmo__BLUE);
+        const player_2        = new player(1500, 0, 190, 190, "player", sprites__kai__RED);
+        const ground_plane    = new object(0, canvas.width - 40, canvas.width, 40, "#FF00FF", "bg");
+              start           = new button(0, 0, 200, 100, img__play__OFF, img__play__ON);
+              story_to_player = new button(canvas.width - 50, canvas.height, 200, 100, "#FF00FF", "", true);
+
+        //give buttons their press functions
+        start.set__BUTTONfunction(() => 
+        {
+            //change game modes
+            gameMODE = MODE.game;
+        })
+        
+        //reposition button on img load
+        img__play__OFF.addEventListener('load', () =>
+        {
+            let sf = 0.4;
+            start.w = img__play__OFF.width * sf;
+            start.h = img__play__OFF.height * sf; 
+            start.x           = canvas.width/2 - start.w/2;
+            start.y           = canvas.height/2 - start.h/2;
+        });
+        
+        story_to_player.set__BUTTONfunction(() =>
+        {
+            gameMODE = MODE.game;
+        })
+
+        //put objects into array(s)
+        let objects = [player_1, player_2, ground_plane];
+        let letters = []; //<-- managed dynamically
+
+        const titleIMG = new Image();
+        titleIMG.src = "img/JOEandDIEGO/logo.png";
+        //-------------------------------------------------------
+
+        //-------------------------------------------------------
+        function draw_screen()
+        {
+            //CLEAR/REFRESH THE SCREEN
+            c.fillStyle = "#FFFFFF";
+            c.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (gameMODE == MODE.game)
+            {
+                check__COLLISIONS();
+                update__POSITIONS();
+                draw__GAMEobjects();
+                manage__ARRAYS();
+
+            }else if(gameMODE == MODE.title)        { mode__TITLE()         }
+             else if(gameMODE == MODE.story)        { mode__STORY()         }
+             else if(gameMODE == MODE.player_select){ mode__playerSELECT()  }
+             else if(gameMODE == MODE.game_over)    { mode__gameOVER()      }
+
+            //RECURRRR R R R
+            requestAnimationFrame(draw_screen)
+        }
+
+        //START IT UPPP P P
+        resize_canvas();
+
+        //resize but on start, kinda jank
+        canvas.width  = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        ground_plane.w = canvas.width;
+        ground_plane.y = canvas.height - ground_plane.h;
+
+        player_1.y = canvas.height - ground_plane.h - player_1.h;
+        player_2.y = canvas.height - ground_plane.h - player_2.h;
+
+        draw_screen();
+        //-------------------------------------------------------
+
+        //all our event listeners and key handling! 
+        ears();
+ 
+    </script>
+</body>
+
+</html>
+
+

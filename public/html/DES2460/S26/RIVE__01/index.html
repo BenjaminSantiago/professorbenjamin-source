@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rive BUTTON demo</title>
+    <style>
+      /* why they so yellow tho? */
+      body
+      {
+        background-color: #FFFF00;
+        margin          : 0;
+      }
+
+      /* put canvas in the middle */
+      canvas
+      {
+        position : fixed;
+        width    : 100%;
+        height   : 100%;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- this should be the size of the artboard we had in the RIVE app-->
+    <canvas id="canvas"></canvas>
+
+    <!-- we link this for RIVE to do RIVE things-->
+    <script src="https://unpkg.com/@rive-app/canvas"></script>
+    <script>
+      const r = new rive.Rive(
+      {
+        /* this should be the name of your .riv file */
+        src: "eyefollowmouse.riv",
+        canvas: document.getElementById("canvas"),
+        autoplay: true,
+        // artboard: "Arboard", // Optional. If not supplied the default is selected
+        /* make sure this matches your state machine */
+        stateMachines: "State Machine 1",
+        
+        layout: new rive.Layout(
+        {
+          fit: rive.Fit.None,
+          alignment: rive.Alignment.Center,
+        }),
+
+        onLoad: () => 
+        {
+          // Ensure the drawing surface matches the canvas size and device pixel ratio
+          r.resizeDrawingSurfaceToCanvas();
+        },
+      });
+
+    </script>
+  </body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Theme-aware demoscene ASCII fire</title>
+    <style>
+        html,
+        body
+        {
+            width     : 100%;
+            height    : 100%;
+            margin    : 0;
+            overflow  : hidden;
+            background: #000000;
+        }
+
+        canvas
+        {
+            display   : block;
+            width     : 100%;
+            height    : 100%;
+            cursor    : pointer;
+            outline   : none;
+            touch-action: manipulation;
+        }
+
+        .visually-hidden
+        {
+            position   : absolute;
+            width      : 1px;
+            height     : 1px;
+            padding    : 0;
+            margin     : -1px;
+            overflow   : hidden;
+            clip       : rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border     : 0;
+        }
+    </style>
+</head>
+<body>
+    <canvas
+        tabindex="0"
+        role="img"
+        aria-describedby="fire-instructions fire-status"
+        aria-label="Animated demoscene fire made from text shading characters"
+    >Animated text fire. Press Space after focusing this graphic to make the fire burst.</canvas>
+    <p class="visually-hidden" id="fire-instructions">Click or tab to focus the fire, then press Space to make it burst for one second.</p>
+    <p class="visually-hidden" id="fire-status" aria-live="polite"></p>
+
+    <script>
+        const THEME_MESSAGE  = 'professorbenjamin:theme'
+        const FOCUS_MESSAGE  = 'professorbenjamin:focus'
+        const GLYPHS         = [' ', '.', '·', ':', '░', '▒', '▓', '█']
+        const canvas         = document.querySelector('canvas')
+        const context        = canvas.getContext('2d')
+        const status         = document.querySelector('#fire-status')
+        const reduced_motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+        let theme = {
+            background: '#000000',
+            foreground: '#ffffff',
+            colors    : ['#00ffff', '#ff00ff', '#ffff00'],
+        }
+        let palette                    = []
+        let field                      = new Float32Array(1)
+        let next_field                 = new Float32Array(1)
+        let columns                    = 1
+        let rows                       = 1
+        let cell_width                 = 10
+        let cell_height                = 16
+        let glyph_x_offset             = 0
+        let glyph_baseline             = 14
+        let font_size                  = 14
+        let simulation_time            = 0
+        let previous_time              = performance.now()
+        let accumulated_time           = 0
+        let burst_until                = 0
+        let burst_announcement_timeout = 0
+
+        function refresh__PALETTE()
+        {
+            const colors = Array.isArray(theme.colors) ? theme.colors : []
+            const cyan = colors[0] || theme.foreground
+            const magenta = colors[1] || theme.foreground
+            const yellow = colors[2] || theme.foreground
+
+            // Low to high heat. The fourth theme accent is deliberately omitted:
+            // in CMYK this keeps the flame cyan -> magenta -> yellow -> white,
+            // without introducing a green band.
+            palette = [
+                cyan,
+                cyan,
+                magenta,
+                magenta,
+                yellow,
+                theme.foreground,
+            ]
+            document.body.style.background = theme.background
+        }
+
+        function resize()
+        {
+            const width  = Math.max(1, canvas.clientWidth)
+            const height = Math.max(1, canvas.clientHeight)
+            const scale  = Math.min(window.devicePixelRatio || 1, 2)
+
+            canvas.width  = Math.floor(width * scale)
+            canvas.height = Math.floor(height * scale)
+            context.setTransform(scale, 0, 0, scale, 0, 0)
+
+                  font_size       = Math.max(11, Math.min(18, width / 58))
+                  context.font    = `${font_size}px ui-monospace, "Cascadia Mono", Consolas, monospace`
+            const metrics         = GLYPHS.slice(1).map(glyph => context.measureText(glyph))
+            const maximum_advance = Math.max(...metrics.map(metric => metric.width))
+            const maximum_left    = Math.max(...metrics.map(metric => metric.actualBoundingBoxLeft || 0))
+            const maximum_right   = Math.max(...metrics.map(metric => metric.actualBoundingBoxRight || metric.width))
+            const maximum_ascent  = Math.max(...metrics.map(metric => metric.actualBoundingBoxAscent || font_size))
+            const maximum_descent = Math.max(...metrics.map(metric => metric.actualBoundingBoxDescent || 0))
+            const ink_width       = maximum_left + maximum_right
+            const ink_height      = maximum_ascent + maximum_descent
+
+            cell_width     = Math.max(7, Math.ceil(Math.max(maximum_advance, ink_width)))
+            cell_height    = Math.max(1, Math.ceil(Math.max(font_size, ink_height)))
+            glyph_x_offset = Math.round(Math.max(0, ((cell_width - ink_width) / 2) + maximum_left))
+            glyph_baseline = Math.round(Math.max(maximum_ascent, ((cell_height - ink_height) / 2) + maximum_ascent))
+            columns        = Math.max(1, Math.ceil(width / cell_width))
+            rows           = Math.max(1, Math.min(70, Math.ceil(height / cell_height)))
+            field          = new Float32Array(columns * rows)
+            next_field     = new Float32Array(columns * rows)
+        }
+
+        function source__HEAT(x, is_burst)
+        {
+            const edge = Math.abs(((x + 0.5) / columns) - 0.5) * 2
+            const pulse = Math.sin((x * 0.7) + (simulation_time * 7)) * 0.08
+            const edge_cooling = Math.pow(edge, 7) * 0.3
+            const base = is_burst ? 1 : 0.78
+
+            return Math.max(0, Math.min(1, base + pulse + (Math.random() * 0.18) - edge_cooling))
+        }
+
+        function update__FIRE(now, seconds)
+        {
+            const is_burst = now < burst_until
+            simulation_time += seconds
+
+            for(let x = 0; x < columns; x += 1)
+            {
+                const heat = source__HEAT(x, is_burst)
+                next_field[((rows - 1) * columns) + x] = heat
+                if(rows > 1) next_field[((rows - 2) * columns) + x] = heat * (0.9 + (Math.random() * 0.1))
+            }
+
+            for(let y = rows - 3; y >= 0; y -= 1)
+            {
+                const vertical_progress = 1 - (y / Math.max(1, rows - 1))
+
+                for(let x = 0; x < columns; x += 1)
+                {
+                    const wind = Math.round(
+                        Math.sin((simulation_time * 2.1) + (y * 0.22)) + ((Math.random() * 2) - 1)
+                    )
+                    const x1            = Math.max(0, Math.min(columns - 1, x + wind))
+                    const left          = Math.max(0, x1 - 1)
+                    const right         = Math.min(columns - 1, x1 + 1)
+                    const row1          = (y + 1) * columns
+                    const row2          = Math.min(rows - 1, y + 2) * columns
+                    const gathered_heat = 
+                        (field[row1 + x1] * 0.42) +
+                        (field[row1 + left] * 0.18) +
+                        (field[row1 + right] * 0.18) +
+                        (field[row2 + x1] * 0.22)
+                    const cooling = is_burst
+                        ? 0.004 + (Math.random() * 0.012)
+                        : 0.012 + (Math.random() * 0.025) + (vertical_progress * 0.004)
+
+                    next_field[(y * columns) + x] = Math.max(0, gathered_heat - cooling)
+                }
+            }
+
+            const old_field  = field
+                  field      = next_field
+                  next_field = old_field
+        }
+
+        function draw__FIRE()
+        {
+            const width  = canvas.clientWidth
+            const height = canvas.clientHeight
+
+            context.fillStyle = theme.background
+            context.fillRect(0, 0, width, height)
+            context.font = `${font_size}px ui-monospace, "Cascadia Mono", Consolas, monospace`
+            context.textBaseline = 'alphabetic'
+
+            for(let y = 0; y < rows; y += 1)
+            {
+                for(let x = 0; x < columns; x += 1)
+                {
+                    const heat = field[(y * columns) + x]
+                    if(heat < 0.035) continue
+
+                    const glyph_index = Math.min(GLYPHS.length - 1, Math.floor(heat * GLYPHS.length))
+                    const palette_index = Math.min(palette.length - 1, Math.floor(heat * palette.length))
+                    context.fillStyle = palette[palette_index]
+                    context.fillText(
+                        GLYPHS[glyph_index],
+                        (x * cell_width) + glyph_x_offset,
+                        (y * cell_height) + glyph_baseline
+                    )
+                }
+            }
+        }
+
+        function burst()
+        {
+            burst_until = performance.now() + 1000
+            status.textContent = 'Fire burst active.'
+            window.clearTimeout(burst_announcement_timeout)
+            burst_announcement_timeout = window.setTimeout(() =>
+            {
+                status.textContent = 'Fire burst finished. Press Space to burst again.'
+            }, 1000)
+        }
+
+        function animate(now)
+        {
+            const elapsed           = Math.min(100, now - previous_time)
+            const step              = reduced_motion.matches ? 180 : 45
+                  previous_time     = now
+                  accumulated_time += elapsed
+
+            while(accumulated_time >= step)
+            {
+                update__FIRE(now, step / 1000)
+                accumulated_time -= step
+            }
+
+            draw__FIRE()
+            requestAnimationFrame(animate)
+        }
+
+        canvas.addEventListener('pointerdown', () => canvas.focus({ preventScroll: true }))
+        canvas.addEventListener('focus', () =>
+        {
+            status.textContent = 'Fire focused. Press Space to burst.'
+        })
+        canvas.addEventListener('keydown', event =>
+        {
+            if(event.code !== 'Space' && event.key !== ' ') return
+            event.preventDefault()
+            if(!event.repeat) burst()
+        })
+        window.addEventListener('message', event =>
+        {
+            if(event.origin !== window.location.origin) return
+            if(event.data?.type === FOCUS_MESSAGE)
+            {
+                canvas.focus({ preventScroll: true })
+                return
+            }
+            if(event.data?.type !== THEME_MESSAGE || !event.data.theme) return
+
+            const next_theme = event.data.theme
+            theme = {
+                background: next_theme.background || theme.background,
+                foreground: next_theme.foreground || theme.foreground,
+                colors    : Array.isArray(next_theme.colors) ? next_theme.colors : theme.colors,
+            }
+            refresh__PALETTE()
+        })
+        window.addEventListener('resize', resize)
+
+        refresh__PALETTE()
+        resize()
+        requestAnimationFrame(animate)
+    </script>
+</body>
+</html>

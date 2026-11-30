@@ -1,0 +1,2 @@
+ALTER TABLE "ParticipationGrade" ADD COLUMN "latenesses" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "ParticipationGrade" ADD COLUMN "absences" INTEGER NOT NULL DEFAULT 0;

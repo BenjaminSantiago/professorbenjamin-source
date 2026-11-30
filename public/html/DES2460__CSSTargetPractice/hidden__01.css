@@ -1,0 +1,35 @@
+h1
+{
+    color           : #000000;
+    background-color: #00FF00;
+}
+
+h2
+{
+    color           : #000000;
+    background-color: #FFFFFF;
+}
+
+.red h2
+{
+    color: #000000;
+    background-color: #FF0000;
+}
+
+.blue h2
+{
+    color           : #FFFFFF;
+    background-color: #0000FF;
+}
+
+p
+{
+    color           : #000000;
+    background-color: #FFFF00;
+}
+
+section#two p
+{
+    color           : #000000;
+    background-color: #FF00FF;
+}

@@ -1,0 +1,407 @@
+.riso-page {
+  width     : 100%;
+  max-width : none;
+  min-width : 0;
+  margin    : 0;
+  color     : var(--fg);
+}
+
+.riso-title {
+  margin        : 0;
+  padding       : 16px;
+  border        : 1px solid var(--color__02);
+  background    : var(--color__02);
+  color         : var(--bg);
+  font-size     : clamp(2rem, 6vw, 4.5rem);
+  line-height   : 0.95;
+  overflow-wrap : anywhere;
+}
+
+.riso-description {
+  max-width    : none;
+  margin       : 0;
+  padding      : 12px 16px;
+  border-right : 1px solid var(--color__02);
+  border-bottom: 1px solid var(--color__02);
+  border-left  : 1px solid var(--color__02);
+  line-height  : 1.45;
+}
+
+.riso-section {
+  min-width : 0;
+  margin-top: 16px;
+  padding   : 0;
+  border    : 1px solid var(--color__02);
+  background: var(--bg);
+  overflow  : clip;
+}
+
+.riso-subtitle,
+.riso-subsubtitle {
+  max-width     : none;
+  margin        : 0;
+  padding       : 10px 12px;
+  background    : var(--color__02);
+  color         : var(--bg);
+  overflow-wrap : anywhere;
+}
+
+.riso-subtitle {
+  font-size  : clamp(1.2rem, 2.4vw, 1.75rem);
+  line-height: 1.05;
+}
+
+.riso-subsubtitle {
+  font-size  : 1rem;
+  line-height: 1.2;
+}
+
+.riso-label,
+.riso-label-inline {
+  color      : var(--color__01);
+  line-height: 1.25;
+}
+
+.riso-section > .riso-label:first-child {
+  display      : block;
+  padding      : 10px 12px;
+  border-bottom: 1px solid var(--color__02);
+  text-align   : center;
+}
+
+.riso-file-input {
+  display      : block;
+  width        : 100%;
+  min-width    : 0;
+  min-height   : 44px;
+  margin       : 0;
+  padding      : 8px;
+  border       : 0;
+  border-radius: 0;
+  background   : var(--bg);
+  color        : var(--fg);
+  font         : inherit;
+}
+
+.riso-file-input::file-selector-button {
+  min-height   : 28px;
+  margin-right : 10px;
+  padding      : 5px 9px;
+  border       : 1px solid var(--color__02);
+  border-radius: 0;
+  background   : var(--bg);
+  color        : var(--color__01);
+  font         : inherit;
+}
+
+.riso-file-input::file-selector-button:hover {
+  background: var(--color__03);
+  color     : var(--bg);
+}
+
+.riso-settings-row {
+  min-width            : 0;
+  display              : grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items          : stretch;
+}
+
+.riso-setting {
+  min-width            : 0;
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items          : stretch;
+}
+
+.riso-setting .riso-label-inline,
+.riso-mixer-row .riso-label-inline {
+  display    : grid;
+  place-items: center start;
+  min-height : 42px;
+  padding    : 8px 10px;
+}
+
+.riso-select {
+  min-width    : 9rem;
+  min-height   : 42px;
+  margin       : 0;
+  padding      : 7px 32px 7px 9px;
+  border       : 0;
+  border-left  : 1px solid var(--color__02);
+  border-radius: 0;
+  background   : var(--bg);
+  color        : var(--fg);
+  font         : inherit;
+}
+
+.riso-file-input:focus-visible,
+.riso-select:focus-visible {
+  outline       : 2px solid var(--color__03);
+  outline-offset: -2px;
+}
+
+.riso-button,
+.riso-mixbtn {
+  min-width    : 0;
+  min-height   : 42px;
+  margin       : 0;
+  padding      : 8px 10px;
+  border       : 1px solid var(--color__02);
+  border-radius: 0;
+  background   : var(--bg);
+  color        : var(--color__01);
+  font         : inherit;
+  line-height  : 1.2;
+  overflow-wrap: anywhere;
+  transform    : none;
+  translate    : none;
+}
+
+.riso-button:is(:hover, :focus-visible, :active),
+.riso-mixbtn:is(:hover, :focus-visible, :active),
+.riso-file-input::file-selector-button:active {
+  background: var(--color__03);
+  color     : var(--bg);
+  transform : none;
+  translate : none;
+}
+
+.riso-button:focus-visible,
+.riso-mixbtn:focus-visible {
+  outline       : 2px solid var(--color__02);
+  outline-offset: -2px;
+}
+
+.riso-button-primary,
+.riso-mixbtn-active {
+  background: var(--color__01);
+  color     : var(--bg);
+}
+
+.riso-settings-row > .riso-button {
+  width      : 100%;
+  height     : 100%;
+  border     : 0;
+  border-left: 1px solid var(--color__02);
+}
+
+.riso-settings-row > .riso-button + .riso-button {
+  border-left: 1px solid var(--color__02);
+}
+
+.riso-grid-1,
+.riso-grid-2,
+.riso-grid-3,
+.riso-grid-4 {
+  min-width: 0;
+  display  : grid;
+  gap      : 12px;
+  padding  : 12px;
+}
+
+.riso-grid-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.riso-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.riso-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.riso-grid-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.riso-card,
+.riso-subcard {
+  min-width    : 0;
+  display      : grid;
+  align-content: start;
+  border       : 1px solid var(--color__02);
+  background   : var(--bg);
+  container-type: inline-size;
+}
+
+.riso-card-title,
+.riso-subcard-title,
+.riso-mixer-title {
+  min-width     : 0;
+  padding       : 8px 10px;
+  background    : var(--color__02);
+  color         : var(--bg);
+  line-height   : 1.2;
+  overflow-wrap : anywhere;
+}
+
+.riso-note {
+  opacity  : 0.75;
+  font-size: 0.85em;
+}
+
+.riso-original-thumb,
+.riso-thumb {
+  display   : block;
+  width     : 100%;
+  height    : auto;
+  max-height: 62vh;
+  object-fit: contain;
+  background: var(--fg);
+}
+
+.riso-card > .riso-button,
+.riso-subcard > .riso-button {
+  width       : 100%;
+  border-right: 0;
+  border-bottom: 0;
+  border-left : 0;
+}
+
+.riso-card > .riso-button:last-child,
+.riso-subcard > .riso-button:last-child {
+  border-top: 1px solid var(--color__02);
+}
+
+.riso-card > .riso-grid-2,
+.riso-card > .riso-grid-3,
+.riso-card > .riso-grid-4 {
+  grid-template-columns: repeat(var(--riso-inner-columns, 2), minmax(0, 1fr));
+  padding              : 10px;
+}
+
+.riso-card > .riso-grid-2 { --riso-inner-columns: 2; }
+.riso-card > .riso-grid-3 { --riso-inner-columns: 3; }
+.riso-card > .riso-grid-4 { --riso-inner-columns: 4; }
+
+.riso-empty {
+  margin     : 0;
+  padding    : 16px;
+  color      : var(--color__01);
+  line-height: 1.4;
+}
+
+.riso-flex-row {
+  width                : 100%;
+  max-width            : none;
+  min-width            : 0;
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+  align-items          : start;
+  gap                  : 16px;
+  padding              : 12px;
+}
+
+.riso-sheets-grid-container,
+.riso-mixer-container {
+  min-width: 0;
+}
+
+.riso-sheets-grid-container > .riso-subsubtitle {
+  border: 1px solid var(--color__02);
+}
+
+.riso-sheets-grid-container > .riso-grid-4 {
+  padding-right : 0;
+  padding-bottom: 0;
+  padding-left  : 0;
+}
+
+.riso-mixer-container {
+  width    : 100%;
+  max-width: 26rem;
+}
+
+.riso-mixer-container > .riso-section {
+  margin: 0;
+}
+
+.riso-mixer > .riso-button {
+  width       : 100%;
+  border-top  : 0;
+  border-right: 0;
+  border-left : 0;
+}
+
+.riso-mixer-row {
+  display              : grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  border-top           : 1px solid var(--color__02);
+  border-bottom        : 1px solid var(--color__02);
+}
+
+.riso-mixer-table {
+  display: grid;
+}
+
+.riso-mixer-rowblock + .riso-mixer-rowblock {
+  border-top: 1px solid var(--color__02);
+}
+
+.riso-mixer-buttons,
+.riso-channel-row {
+  min-width            : 0;
+  display              : grid;
+  grid-template-columns: repeat(auto-fit, minmax(3rem, 1fr));
+  gap                  : 0;
+}
+
+.riso-mixbtn {
+  border-top   : 1px solid var(--color__02);
+  border-right : 0;
+  border-bottom: 0;
+  border-left  : 0;
+}
+
+.riso-mixbtn + .riso-mixbtn {
+  border-left: 1px solid var(--color__02);
+}
+
+@container (max-width: 42rem) {
+  .riso-card > .riso-grid-3,
+  .riso-card > .riso-grid-4 {
+    --riso-inner-columns: 2;
+  }
+}
+
+@container (max-width: 22rem) {
+  .riso-card > .riso-grid-2,
+  .riso-card > .riso-grid-3,
+  .riso-card > .riso-grid-4 {
+    --riso-inner-columns: 1;
+  }
+}
+
+@media (max-width: 900px) {
+  .riso-flex-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .riso-mixer-container {
+    max-width: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .riso-settings-row,
+  .riso-setting,
+  .riso-mixer-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .riso-select,
+  .riso-settings-row > .riso-button {
+    width      : 100%;
+    border-top : 1px solid var(--color__02);
+    border-left: 0;
+  }
+
+  .riso-flex-row,
+  .riso-grid-1,
+  .riso-grid-2,
+  .riso-grid-3,
+  .riso-grid-4 {
+    padding: 8px;
+  }
+}

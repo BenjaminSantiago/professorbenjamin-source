@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Black Gooey Universe</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="shared/style.css">
+    <script src="shared/mespeak/mespeak.js" defer></script>
+    <script src="shared/runtime.js" defer></script>
+    <script src="shared/interface.js" defer></script>
+    <script src="shared/audio.js" defer></script>
+    <script src="src/assets.js" defer></script>
+    <script src="src/world.js" defer></script>
+    <script src="src/renderer.js" defer></script>
+    <script src="src/app.js" defer></script>
+</head>
+<body>
+<main id="game" aria-label="Black Gooey Universe">
+    <canvas id="view" width="760" height="480" tabindex="0" aria-label="First person dungeon" aria-describedby="instructions"></canvas>
+    <p id="instructions" class="sr-only">W and S or Up and Down walk. A and D or Left and Right turn. Enter or Space interacts with a nearby object. Read the inscriptions, resolve both goo creatures, then find the exit at the north end of the hall.</p>
+    <p id="progress" class="progress" role="status">SEALS: 0 / 2</p>
+    <p id="health" class="health" data-dungeon-health aria-live="polite"></p>
+    <nav class="top-actions" aria-label="Dungeon tools"><button id="notebookButton" type="button">NOTEBOOK</button><button id="exitButton" type="button" hidden>EXIT</button></nav>
+    <p class="controls">WASD / ARROWS TO MOVE</p>
+    <button id="interactButton" type="button" hidden></button>
+    <nav id="movement" aria-label="Movement"><button type="button" data-action="left" aria-label="Turn left">↶</button><button type="button" data-action="forward" aria-label="Walk forward">↑</button><button type="button" data-action="backward" aria-label="Walk backward">↓</button><button type="button" data-action="right" aria-label="Turn right">↷</button></nav>
+    <p id="lockNotice" role="status" hidden>WAITING FOR CHAMBER ACCESS</p>
+</main>
+<dialog id="panel" data-dungeon-dialogue data-dialogue-frame="split" aria-labelledby="panelTitle" aria-describedby="panelText">
+    <h1 id="panelTitle"></h1><div class="dungeon-speech"><p id="panelText"></p>
+    <section id="terminalPanel" hidden>
+        <pre id="terminalLog" role="log" aria-live="polite"></pre>
+        <form id="terminalForm"><label for="spellInput">Exact spell</label><div class="terminal-input"><span aria-hidden="true">&gt;</span><input id="spellInput" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="spellHelp"><button type="submit">RECITE</button></div></form>
+        <p id="spellHelp">Type HELP for syntax. Only the fictional spells shown here are accepted.</p>
+    </section>
+    <section id="whitePanel" hidden><p id="whiteStats"></p><div class="white-actions"><button type="button" data-white="block">BLOCK<br><small>Protect the next cast</small></button><button type="button" data-white="calm">CALM<br><small>Recover one stability</small></button><button type="button" data-white="cast">CAST<br><small>Dissolve one charge</small></button></div><p id="whiteLog" role="status"></p></section>
+    <section id="notebook" hidden><h2>Discovered inscriptions</h2><ol id="spellList"></ol><p id="notebookHint">One tablet lies in the hall; the others mark the two room entrances. Black goo is west. White goo is east. The exit is north.</p></section>
+    <div id="panelActions"></div>
+</div></dialog>
+</body>
+</html>

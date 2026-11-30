@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Groups — Project board</title>
+    <link rel="stylesheet" href="/html/group-board/style.css">
+    <script type="module" src="/html/group-board/app.js"></script>
+</head>
+<body>
+    <main id="app">
+        <header class="toolbar">
+            <div class="heading"><h1>Groups</h1><span id="course-label"></span></div>
+            <nav class="view-tabs" aria-label="Board view">
+                <button id="project-view" type="button" aria-pressed="true">Project board</button>
+                <button id="workload-view" type="button" aria-pressed="false">Student workload</button>
+            </nav>
+            <button id="fit-width" class="width-toggle" type="button" aria-pressed="false">Fit to width</button>
+            <button id="public-view" class="public-toggle" type="button" aria-pressed="false" hidden>Public view</button>
+            <div class="save-tools"><span id="save-status" role="status" aria-live="polite">Loading…</span><button id="undo" type="button" hidden>Undo</button><button id="retry" type="button" hidden>Retry save</button><button id="reload" type="button" hidden>Reload</button><a id="login" target="_top" hidden>Teacher login</a></div>
+        </header>
+        <div id="notice" role="alert" hidden></div>
+        <section class="workspace" aria-labelledby="workspace-title">
+            <div class="section-heading workspace-heading">
+                <h2 id="workspace-title">Active projects</h2>
+                <div id="page-tools" class="page-tools" hidden>
+                    <label for="page-size"><span id="page-size-label">Projects per page</span> <select id="page-size"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></label>
+                    <nav class="page-nav" aria-label="Board pages"><button id="previous-page" type="button" aria-label="Previous page">←</button><span id="page-status" role="status" aria-live="polite"></span><button id="next-page" type="button" aria-label="Next page">→</button></nav>
+                </div>
+                <p id="workspace-hint"></p>
+            </div>
+            <div id="projects" class="project-grid" data-drop="active"></div>
+            <div id="workload" class="workload-grid" hidden></div>
+        </section>
+        <button id="toggle-panes" class="panes-toggle" type="button" aria-expanded="true" aria-controls="bottom-panes">▾ Students & available projects</button>
+        <div id="bottom-panes" class="bottom-panes">
+            <section class="roster-pane" aria-labelledby="roster-title" data-drop="roster">
+                <div class="section-heading"><h2 id="roster-title">Students <span id="student-total"></span></h2><label class="search-label"><span class="sr-only">Find a student</span><input id="search" type="search" placeholder="Find a student…" autocomplete="off"></label></div>
+                <div id="selection-tools" class="selection-tools" hidden><span id="selection-count">0 selected</span><button id="select-all" type="button">Select all</button><button id="clear-selection" type="button">Clear</button><span class="selection-hint">Shift: range · Ctrl/⌘: select · drag empty space: select</span></div>
+                <div id="roster" class="roster-grid" aria-label="Students"></div>
+                <p id="roster-hint" class="pane-hint"></p>
+            </section>
+            <section class="catalog-pane" aria-labelledby="catalog-title" data-drop="catalog">
+                <div class="section-heading"><h2 id="catalog-title">Available projects <span id="catalog-total"></span></h2><button id="new-project" type="button" hidden>+ Project</button></div>
+                <form id="project-form" hidden><label for="project-name">Project name</label><div class="form-row"><input id="project-name" name="name" maxlength="120" required autocomplete="off"><button type="submit">Add project</button><button id="cancel-project" type="button">Cancel</button></div></form>
+                <div id="catalog" class="catalog-grid"></div>
+                <p id="catalog-hint" class="pane-hint"></p>
+            </section>
+        </div>
+        <datalist id="role-suggestions"><option value="Project lead"></option><option value="Design"></option><option value="Typesetting"></option><option value="Client contact"></option><option value="Research"></option><option value="Development"></option><option value="Writing"></option><option value="Production"></option><option value="Presentation"></option></datalist>
+        <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+    </main>
+</body>
+</html>

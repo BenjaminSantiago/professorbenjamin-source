@@ -1,0 +1,190 @@
+<!-- image background --> 
+<!-- 02/26/2026 --> 
+<!-- 1920 x 1080 this is "1080p" --> 
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+        <!-- googy fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+        
+        <style>
+        /* font import stuff from google fonts */
+        /* --------------------------------------------------- */
+        .tomorrow-thin {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 100;
+        font-style: normal;
+        }
+
+        .tomorrow-extralight {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 200;
+        font-style: normal;
+        }
+
+        .tomorrow-light {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 300;
+        font-style: normal;
+        }
+
+        .tomorrow-regular {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 400;
+        font-style: normal;
+        }
+
+        .tomorrow-medium {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 500;
+        font-style: normal;
+        }
+
+        .tomorrow-semibold {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 600;
+        font-style: normal;
+        }
+
+        .tomorrow-bold 
+        {
+            font-family   : "Tomorrow", sans-serif;
+            font-weight   : 700;
+            font-style    : normal;
+            letter-spacing: 2px;
+        }
+
+        .tomorrow-extrabold {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 800;
+        font-style: normal;
+        }
+
+        .tomorrow-black {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 900;
+        font-style: normal;
+        }
+
+        .tomorrow-thin-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 100;
+        font-style: italic;
+        }
+
+        .tomorrow-extralight-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 200;
+        font-style: italic;
+        }
+
+        .tomorrow-light-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 300;
+        font-style: italic;
+        }
+
+        .tomorrow-regular-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 400;
+        font-style: italic;
+        }
+
+        .tomorrow-medium-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 500;
+        font-style: italic;
+        }
+
+        .tomorrow-semibold-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 600;
+        font-style: italic;
+        }
+
+        .tomorrow-bold-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 700;
+        font-style: italic;
+        }
+
+        .tomorrow-extrabold-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 800;
+        font-style: italic;
+        }
+
+        .tomorrow-black-italic {
+        font-family: "Tomorrow", sans-serif;
+        font-weight: 900;
+        font-style: italic;
+        }
+        /* --------------------------------------------------- */
+
+        * 
+        {
+            margin : 0;
+            padding: 0;
+        }
+
+        main
+        {
+            /* method 1 --> make the image the background via CSS */
+            background-image: url("https://cdn.arstechnica.net/wp-content/uploads/2023/06/bliss-update.jpg");
+            
+            /* make sure the element with the background is 100% width/ height */
+            width : 100vw;
+            height: 100vh;
+        }
+
+        /* styling for page */
+        /* -------------------------------------------------- */
+        h1 
+        {
+            text-transform: uppercase;
+        }
+        h1, p
+        {
+            padding-top : 40px;
+            padding-left: 40px;
+        }
+
+        a 
+        {
+            color  : #FFFFFF;
+            display: inline-block;
+        }
+
+        a:hover
+        {
+            text-decoration: underline dashed;
+        }
+
+        a:active
+        {
+            text-decoration: underline dashed;
+            transform      : translateX(3px) translateY(3px);
+        }
+        /* -------------------------------------------------- */
+
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1 class = "tomorrow-bold"> Image in Background Example</h1>
+            <p class = " tomorrow-regular">This example shows that you can have the background take up the whole page via CSS.  </p>
+            <p class = "tomorrow-regular"> The image is "Bliss" the default Windows XP background <a href = "https://cdn.arstechnica.net/wp-content/uploads/2023/06/bliss-update.jpg" target = "_blank">from here</a></p>
+            <!-- 
+            method 1 -> (big image)
+            you can also just import a super big image like this commented-out code, BUT
+            it will push other stuff out of the way 
+            -->
+            <!--<img src = "https://cdn.arstechnica.net/wp-content/uploads/2023/06/bliss-update.jpg">-->
+        </main>
+    </body>
+</html>

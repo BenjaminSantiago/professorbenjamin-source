@@ -1,0 +1,94 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+/.next-test-server*.log
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Prisma/SQLite databases and runtime sidecars
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.db.backup
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-shm
+*.sqlite3-wal
+/prisma/dev.db
+/prisma/dev.db.backup
+/src/generated/prisma
+
+# generated local previews and render scratch space
+/output/
+/tmp/
+/private/dungeons/settings/
+
+# local audits and working notes
+/docs/
+
+# local AI assistant instructions and handoffs
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+GEMINI.md
+*_Codex_Handoff.md
+/.agents/
+/.codex/
+/.claude/
+/.cursor/
+/.github/copilot-instructions.md
+/.github/instructions/
+
+# fonts installed separately for the live site
+/public/fonts/ABC_Areal/
+/public/fonts/ABC_Areal_mono/
+
+# Assets omitted from the public reading copy.
+/public/fonts/
+/public/img/
+/public/pdf/
+/public/video/
+/private/dungeons/**/assets/
+/private/dungeons/shared/audio/

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang = "eng">
+    <head>
+        <meta charset = "utf-8">
+        <title>
+            CSS Target Practice #1
+        </title>
+        <!-- your styles in here -->
+        <link rel = "stylesheet" href = "hidden__01.css">
+        <style>
+            /* KEEP THESE STYLES AS IS!  */
+            /* we will cover fonts next week, but this is how you link them */
+            @font-face
+            {
+                font-family: 'FlorDeRuina';
+                src        : url('fonts/FlorDeRuina-Germen.woff');
+            }
+
+            html, body
+            {
+                font-family     : 'FlorDeRuina';
+                font-size       : 1.5em;
+                color           : #FFFFFF;
+
+                background-color: #000000;
+                padding         : 0;
+                margin          : 0;
+            }
+            
+            td, table
+            {
+                border: 2px solid #FFFFFF;
+                padding:0;
+                margin:0;
+            }
+
+            td
+            {
+                padding: 20px;
+            }
+
+            li
+            {
+                display: inline;
+            }
+
+            h1, p, li, ul, h2
+            {
+                margin          : 0;
+                padding         : 10px;
+            }
+
+        </style>
+    </head>
+
+    <body>
+        <main>
+            <h1>(H1) Shooting Gallery #1</h1>
+            <h2> H2, chilling in the main section! </h2>
+            
+            <section id = "one" class = "blue">
+                <h2> heading 2 tag in section #1 </h2>
+                <p> P TAG IN SECTION #1 </p>
+                <p> P TAG IN SECTION #1 </p>
+            </section>
+
+            <section id = "two" class = "red">
+                <h2> Heading 2 tag in section #2 </h2>
+                <p> P TAG IN SECTION #2 </p>
+                <p> P TAG IN SECTION #2 </p>
+            </section>
+
+            <section id = "three" class = "blue">
+                <h2> Heading 2 tag in section #3 </h2>
+                <p> P TAG IN SECTION #3 </p>
+                <p> P TAG IN SECTION #3 </p>
+            </section>
+        </main>
+    </body>
+</html>

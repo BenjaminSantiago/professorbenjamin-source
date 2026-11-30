@@ -1,0 +1,137 @@
+<html>
+    <head>
+        <style>
+            body
+            {
+                height: 400vh;
+            }
+            
+            .circle
+            {
+                width         : 40vw;
+                height        : 40vh;
+                border-radius : 50%;
+                top           : 50%;
+                left          : 50%;
+                transform     : translateX(-50%) translateY(-50%);
+                position      : fixed;
+                mix-blend-mode: multiply;
+                opacity       : .6;
+            }
+
+            #first
+            {
+                background-color  : #00FF00;
+                animation         : blur linear;
+                animation-timeline: scroll();
+            }
+            
+            #second
+            {
+                background-color  : #FF0000;
+                animation         : blur linear, left linear;
+                animation-timeline: scroll();
+            }
+            
+            #third
+            {
+                background-color  : #0000FF;
+                animation         : blur linear, right linear;
+                animation-timeline: scroll();
+            }
+
+            #fourth
+            {
+                background-color  : #00FFFF;
+                animation         : blur linear, up linear, left linear;
+                animation-timeline: scroll();
+            }
+
+            #fifth
+            {
+                background-color  : #FF00FF;
+                animation         : blur linear, up linear;
+                animation-timeline: scroll();
+            }
+
+            #sixth
+            {
+                background-color  : #FFFF00;
+                animation         : blur linear, up linear, right linear;
+                animation-timeline: scroll();
+            }
+
+            #seventh
+            {
+                background-color  : #99FF00;
+                animation         : blur linear, down linear, left linear;
+                animation-timeline: scroll();
+            }
+
+            #eighth
+            {
+                background-color  : #0099FF;
+                animation         : blur linear, down linear;
+                animation-timeline: scroll();
+            }
+            
+            #ninth
+            {
+                background-color  : #FF0099;
+                animation         : blur linear, down linear, right linear;
+                animation-timeline: scroll();
+            }
+            @keyframes blur
+            {
+                to
+                {
+                    filter: blur(12px);
+                }
+            }
+
+            @keyframes up
+            {
+                to
+                {
+                    top: 45vh;
+                }
+            }
+
+            @keyframes down
+            {
+                to
+                {
+                    top: 55vh;
+                }
+            }
+
+            @keyframes left
+            {
+                to
+                {
+                    left: 45vw;
+                }
+            }
+
+            @keyframes right
+            {
+                to
+                {
+                    left: 55vw;
+                }
+            }
+            
+        </style>
+    </head>
+    <body>
+        <div class = "circle" id = "first"></div>
+        <div class = "circle" id = "second"></div>
+        <div class = "circle" id = "third"></div>
+        <div class = "circle" id = "fourth"></div>
+        <div class = "circle" id = "fifth"></div>
+        <div class = "circle" id = "sixth"></div>
+        <div class = "circle" id = "seventh"></div>
+        <div class = "circle" id = "eighth"></div>
+        <div class = "circle" id = "ninth"></div>
+    </body>
+</html>

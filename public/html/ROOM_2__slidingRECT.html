@@ -1,0 +1,136 @@
+<!-- ROOM 2 --> 
+<html>
+    <!-- ////////////////////////////// -->
+    <head>
+        <style>
+        /* ---------------------------------------------------------- */
+        /* keep everything flush to body */
+        *
+        {
+            margin: 0;
+        }
+        
+        /* body the loooooooong way */
+        body
+        {
+            height          : 400vh;
+            background-color: #000000;
+        }
+        
+        /* common elements of each band */
+        .band
+        {
+            position: fixed;
+            
+            width : 100vw;
+            height: 25vh;
+        }
+        
+        /* qualities of each band */
+        #row_1
+        {
+            top       : 0;
+            background: #00FFFF;
+        
+            animation         : smallerize_row01 linear;
+            animation-timeline: scroll();
+        
+        }
+        
+        #row_2
+        {
+            top       : 25vh;
+            background: #FF00FF;
+            
+            animation         : smallerize_row02 linear;
+            animation-timeline: scroll();
+        }        
+        
+        #row_3
+        {
+            top: 50vh;
+            background: #FFFF00;
+            
+            animation         : smallerize_row03 linear;
+            animation-timeline: scroll();
+        }
+        
+        #row_4
+        {
+            top       : 75vh;
+            background: #00FF00;
+        
+            animation         : smallerize_row04 linear;
+            animation-timeline: scroll();
+        }
+        
+        /* animation keyframes for each band */
+        @keyframes smallerize_row01
+        {
+            from 
+            {
+                width: 100vw;
+                left : 0;
+            }
+            to
+            {
+                width: 25vw;
+                left : 0vw;
+            }
+        }
+        
+        @keyframes smallerize_row02
+        {
+            from 
+            {
+                width: 100vw;
+                left : 0;
+            }
+            to
+            {
+                width: 25vw;
+                left : 25vw;
+            }
+        }
+        
+        @keyframes smallerize_row03
+        {
+            from
+            {
+                width: 100vw;
+                left : 0;
+            }
+            to
+            {
+                width: 25vw;
+                left : 50vw;
+            }
+        }
+            
+        @keyframes smallerize_row04
+        {
+            from 
+            {
+                width: 100vw;
+                left : 0;
+            }
+            to
+            {
+                width: 25vw;
+                left : 75vw;
+            }
+        }
+        /* ---------------------------------------------------------- */
+        </style>
+    </head>
+    <!-- ////////////////////////////// -->
+    
+    <!-- ////////////////////////////// -->
+    <body>
+        <div id = "row_1" class = "band"></div>
+        <div id = "row_2" class = "band"></div>
+        <div id = "row_3" class = "band"></div>
+        <div id = "row_4" class = "band"></div>
+    </body>
+    <!-- ////////////////////////////// -->
+</html>

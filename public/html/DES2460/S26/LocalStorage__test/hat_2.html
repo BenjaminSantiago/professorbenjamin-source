@@ -1,0 +1,41 @@
+<html>
+    <head>
+        <!-- googy fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+        
+        <link rel = "stylesheet" href = "css/text.css">
+        <link rel = "stylesheet" href = "css/page_and_buttons.css">
+    </head>
+
+    <body>
+        <h1>The Guy Lives on This Page</h1>
+        <p>
+        (Here we can see the result of our setting on the previous page persists here. forgive me, I drew this in like seconds on the Metro North on a trackpad)
+        </p>
+
+        <!-- note our image does not have a source here -->
+        <img id = "img_with_hat" src = "">
+        <div>
+            <a href ="index.html">back to setting page</a>
+        </div>
+        <script>
+        /*
+        here we check the localStorage value, and then set the
+        source of our image appropriately
+
+        note we need an image to have an id that we say below. 
+
+        In this case it is "img_with_hat"
+        */
+        if(localStorage.getItem("has_hat") == "yes_hat")
+        {
+            document.getElementById("img_with_hat").src = "img/guy_with_hat.gif";
+        }else
+        {
+            document.getElementById("img_with_hat").src = "img/guy_no_hat.gif";
+        }
+        </script>
+    </body>
+</html>

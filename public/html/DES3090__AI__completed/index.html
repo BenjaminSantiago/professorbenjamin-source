@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Game Select</title>
+    <style>
+        html, body
+        {
+            margin    : 0;
+            height    : 100%;
+            overflow  : hidden;
+            background: #0c1022;
+        }
+
+        canvas
+        {
+            display: block;
+            width  : 100vw;
+            height : 100vh;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="the_canvas"></canvas>
+    <script>
+        const canvas           = document.getElementById("the_canvas");
+        const c                = canvas.getContext("2d");
+        const alphabet         = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const cursor_img       = new Image();
+        const card_back        = new Image();
+        const apophenia_select = new Audio("audio/JOEandDIEGO/death.mp3");
+        const peril_select     = new Audio("audio/JACKandBRANDON/sfx/DEVILLAUGHS.mp3");
+        const letter_imgs      = {};
+        const tint_canvas      = document.createElement("canvas");
+        const tint_context     = tint_canvas.getContext("2d");
+        const title_word       = "APOPHENIA";
+        const menu_items       = [
+            { label: "APOPHENIA", href: "JOEandDIEGO.html" },
+            { label: "PERIL", href: "JACKandBRANDON.html" },
+        ];
+
+        let   selected_index     = 0;
+        let   apophenia_wave_mix = 1;
+        let   peril_motion_mix   = 0;
+        let   peril_motion_phase = 0;
+        let   last_frame_time    = 0;
+
+        cursor_img.src = "img/JACKandBRANDON/cursor.png";
+        card_back.src = "img/JACKandBRANDON/BackofDeck.webp";
+        apophenia_select.preload = "auto";
+        peril_select.preload = "auto";
+
+        for(let i = 0; i < title_word.length; i++)
+        {
+            const letter = title_word[i];
+            const alphabet_index = alphabet.indexOf(letter);
+            if(alphabet_index < 0){ continue; }
+
+            const img = new Image();
+            img.src = `img/JOEandDIEGO/letters/${alphabet_index}.png`;
+            letter_imgs[letter + "_" + i] = img;
+        }
+
+        function resize_canvas()
+        {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function draw__BACKGROUND()
+        {
+            c.fillStyle = "#000000";
+            c.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function draw__TINTEDLETTER(img, x, y, w, h, fill)
+        {
+            if(!img || !img.complete || !img.width || !img.height){ return; }
+
+            tint_canvas.width = img.width;
+            tint_canvas.height = img.height;
+            tint_context.clearRect(0, 0, tint_canvas.width, tint_canvas.height);
+            tint_context.drawImage(img, 0, 0);
+            tint_context.globalCompositeOperation = "source-in";
+            tint_context.fillStyle = fill;
+            tint_context.fillRect(0, 0, tint_canvas.width, tint_canvas.height);
+            tint_context.globalCompositeOperation = "source-over";
+
+            c.drawImage(tint_canvas, x, y, w, h);
+        }
+
+        function get__APHOPHENIAFIT(max_width, max_height)
+        {
+            const chars = title_word.split("");
+            const base_spacing = 16;
+            let source_width = 0;
+            let source_height = 0;
+
+            for(let i = 0; i < chars.length; i++)
+            {
+                const img = letter_imgs[chars[i] + "_" + i];
+                if(img && img.complete && img.width)
+                {
+                    source_width += img.width + base_spacing;
+                    source_height = Math.max(source_height, img.height);
+                }
+            }
+
+            source_width = Math.max(1, source_width - base_spacing);
+
+            const width_scale = max_width / source_width;
+            const height_scale = max_height / source_height;
+
+            return Math.min(width_scale, height_scale);
+        }
+
+        function draw__APHOPHENIA(center_y, max_width, max_height, wave_mix)
+        {
+            const chars = title_word.split("");
+            const scale_factor = get__APHOPHENIAFIT(max_width, max_height);
+            const spacing = 10;
+            const wave_amplitude = 16 * wave_mix;
+            const wave_frequency = 0.65;
+            const wave_phase = Date.now() * 0.006;
+            let total_width = 0;
+            let tallest_letter = 0;
+
+            for(let i = 0; i < chars.length; i++)
+            {
+                const img = letter_imgs[chars[i] + "_" + i];
+                if(img && img.complete && img.width)
+                {
+                    total_width += (img.width * scale_factor) + spacing;
+                    tallest_letter = Math.max(tallest_letter, img.height * scale_factor);
+                }
+            }
+
+            total_width = Math.max(0, total_width - spacing);
+            let x = (canvas.width / 2) - (total_width / 2);
+            const base_y = center_y - (tallest_letter / 2);
+
+            for(let i = 0; i < chars.length; i++)
+            {
+                const img = letter_imgs[chars[i] + "_" + i];
+                if(!img || !img.complete || !img.width){ continue; }
+
+                const draw_w = img.width * scale_factor;
+                const draw_h = img.height * scale_factor;
+                const offset_y = Math.sin(wave_phase + (i * wave_frequency)) * wave_amplitude;
+
+                c.save();
+                c.shadowColor = "rgba(4, 16, 36, 0.35)";
+                c.shadowBlur = 10;
+                c.shadowOffsetY = 6;
+                draw__TINTEDLETTER(img, x, base_y + offset_y, draw_w, draw_h, "#FFFFFF");
+                c.restore();
+
+                x += draw_w + spacing;
+            }
+        }
+
+        function draw__PERILSTACK(center_x, center_y, scale, motion_mix)
+        {
+            if(!card_back.complete){ return; }
+
+            const card_w = 750 * 0.18 * scale;
+            const card_h = 1050 * 0.18 * scale;
+            const card_offsets = [
+                { x: -132 * scale, y: 24 * scale, angle: -0.18, speed: 1 },
+                { x: -80 * scale, y: 10 * scale, angle: -0.10, speed: 1 },
+                { x: -22 * scale, y: -4 * scale, angle: -0.03, speed: 1 },
+                { x: 34 * scale, y: 4 * scale, angle: 0.04, speed: 1 },
+                { x: 88 * scale, y: 16 * scale, angle: 0.12, speed: 1 },
+                { x: 144 * scale, y: 28 * scale, angle: 0.20, speed: 1 },
+            ];
+
+            for(let i = 0; i < card_offsets.length; i++)
+            {
+                const card = card_offsets[i];
+                const rotation = card.angle + (Math.sin((peril_motion_phase * card.speed) + i) * 0.08);
+
+                c.save();
+                c.translate(center_x + card.x, center_y + card.y);
+                c.rotate(rotation);
+                c.shadowColor = "rgba(0, 0, 0, 0.28)";
+                c.shadowBlur = 16;
+                c.shadowOffsetY = 10;
+                c.drawImage(card_back, -(card_w / 2), -(card_h / 2), card_w, card_h);
+                c.restore();
+            }
+        }
+
+        function draw__CURSOR(x, y, scale)
+        {
+            if(!cursor_img.complete){ return; }
+            const cursor_w = 85 * scale * 0.8;
+            const cursor_h = 99 * scale * 0.8;
+            c.drawImage(cursor_img, x, y - (cursor_h / 2), cursor_w, cursor_h);
+        }
+
+        function draw()
+        {
+            draw__BACKGROUND();
+
+            const now = performance.now();
+            const delta_seconds = last_frame_time ? Math.min((now - last_frame_time) / 1000, 0.05) : 1 / 60;
+            last_frame_time = now;
+
+            apophenia_wave_mix += (((selected_index === 0 ? 1 : 0) - apophenia_wave_mix) * 0.12);
+            peril_motion_mix += (((selected_index === 1 ? 1 : 0) - peril_motion_mix) * 0.12);
+            peril_motion_phase += delta_seconds * 1.5 * (1 + (4 * peril_motion_mix));
+
+            const scale = Math.min(canvas.width / 1440, canvas.height / 900);
+            const section_h = canvas.height * 0.4;
+            const footer_y = canvas.height * 0.8;
+            const option_1_y = section_h * 0.5;
+            const option_2_y = section_h + (section_h * 0.5);
+            const selected_green = "#198f2f";
+            const selected_blue = "#2553a5";
+
+            c.fillStyle = selected_index === 0 ? selected_blue : "#000000";
+            c.fillRect(0, 0, canvas.width, section_h);
+
+            c.fillStyle = selected_index === 1 ? selected_green : "#000000";
+            c.fillRect(0, section_h, canvas.width, section_h);
+
+            c.fillStyle = "#000000";
+            c.fillRect(0, footer_y, canvas.width, canvas.height - footer_y);
+
+            draw__APHOPHENIA(option_1_y, canvas.width * 0.84, section_h * 0.64, apophenia_wave_mix);
+            draw__PERILSTACK(canvas.width / 2, option_2_y - (18 * scale), scale * 1.05, peril_motion_mix);
+
+            const cursor_x = 20;
+            draw__CURSOR(cursor_x, selected_index === 0 ? option_1_y + (10 * scale) : option_2_y + (6 * scale), scale * 1.1);
+
+            c.save();
+            c.fillStyle = "rgba(255, 255, 255, 0.92)";
+            c.textAlign = "center";
+            c.textBaseline = "top";
+            c.font = `${Math.round(20 * scale)}px Arial, sans-serif`;
+            c.fillText("Up and down to choose, any button to select.", canvas.width / 2, footer_y + (18 * scale));
+            c.font = `${Math.round(15 * scale)}px Arial, sans-serif`;
+            wrap__TEXT(
+                "Aphophenia (Fall 2025) by Joe Almodovar and Diego Vivar, Peril (Fall 2025) by Jack Coffey and Brandon Meyers.",
+                canvas.width / 2,
+                footer_y + (54 * scale),
+                canvas.width - (120 * scale),
+                1.45 * Math.round(15 * scale)
+            );
+            wrap__TEXT(
+                "Both games are programmed by Benjamin Santiago as designed by the students listed above as part of the project An Individual in the Fall 2025 iteration of Interactive & Experience Design.",
+                canvas.width / 2,
+                footer_y + (102 * scale),
+                canvas.width - (120 * scale),
+                1.45 * Math.round(15 * scale)
+            );
+            c.restore();
+
+            requestAnimationFrame(draw);
+        }
+
+        function open__SELECTION()
+        {
+            window.location.href = menu_items[selected_index].href;
+        }
+
+        function play__SELECTIONSOUND()
+        {
+            const audio = selected_index === 0 ? apophenia_select : peril_select;
+            audio.currentTime = 0;
+            audio.play().catch(() => {});
+        }
+
+        function wrap__TEXT(text, center_x, start_y, max_width, line_height)
+        {
+            const words = text.split(" ");
+            let line = "";
+            let y = start_y;
+
+            for(let i = 0; i < words.length; i++)
+            {
+                const test_line = line ? `${line} ${words[i]}` : words[i];
+                if(c.measureText(test_line).width > max_width && line)
+                {
+                    c.fillText(line, center_x, y);
+                    line = words[i];
+                    y += line_height;
+                }else
+                {
+                    line = test_line;
+                }
+            }
+
+            if(line)
+            {
+                c.fillText(line, center_x, y);
+            }
+        }
+
+        window.addEventListener("resize", resize_canvas);
+        window.addEventListener("keydown", (e) =>
+        {
+            if(e.key === "ArrowUp")
+            {
+                e.preventDefault();
+                selected_index = (selected_index + menu_items.length - 1) % menu_items.length;
+                play__SELECTIONSOUND();
+                return;
+            }
+
+            if(e.key === "ArrowDown")
+            {
+                e.preventDefault();
+                selected_index = (selected_index + 1) % menu_items.length;
+                play__SELECTIONSOUND();
+                return;
+            }
+
+            if(e.key)
+            {
+                e.preventDefault();
+                open__SELECTION();
+            }
+        });
+
+        resize_canvas();
+        draw();
+    </script>
+</body>
+</html>

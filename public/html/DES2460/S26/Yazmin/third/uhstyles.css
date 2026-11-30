@@ -1,0 +1,132 @@
+@font-face 
+{
+  font-family: "cer"; 
+  src: url("cerulyacf bolditalic.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+  font-size: 300px;
+}
+
+h1
+ {
+  color: blue;
+  font-family: "cer";
+ }
+
+
+
+
+p {
+  color: blueviolet;
+  font-family: courier;
+  font-size: 160%;
+}
+
+
+
+
+
+
+
+
+div {
+  width:300px;
+  margin:auto;
+  background-color:#7888b3;
+}
+
+
+
+
+
+
+body
+{
+  background-image: url('Web background1.png'); 
+  background-position:center;
+  background-repeat: no-repeat; 
+  background-size: cover; 
+  background-attachment: fixed; 
+  margin: 0;
+  height: 100vh;
+}
+
+.button
+{
+  border: none;
+  color: black;
+  background-color: green;
+  padding: 15 px 32 px;
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 2 px;
+  cursor: pointer;
+}
+
+.button 
+{ 
+position: center;
+left: 10px;
+top:10 px;
+ }
+
+
+.button
+{
+  border: none;
+  color: black;
+  background-color: green;
+  padding: 15 px 32 px;
+  display: inline-block;
+  font-size: 16px;
+  margin: 4px 2 px;
+  cursor: pointer;
+}
+
+.button 
+{ 
+position: center;
+left: 10px;
+top:10 px;
+ }
+
+
+
+.h1
+ {
+  color: blue;
+  @font-face {
+  font-family: "cer"; src: url("cerulyacf demibolditalic.ttf") format(".ttf");
+  font-weight: normal;
+  font-style: normal;
+  font-size: 300px;
+}
+
+
+.p {
+  color: blueviolet;
+  font-family: courier;
+  font-size: 160%;
+}
+
+.div3 {
+  background-color: #ffff4;
+  text-align: center;
+  margin-left: 40px;
+  margin-right: 40px; 
+  color: mintcream;
+  background-color: snow;
+  margin-top: 40px;
+  margin-bottom: 40px;
+ font-size: 25px ;
+  margin-left: 5px;
+  margin-right: 5px; 
+}
+
+
+
+
+
+
+
+
